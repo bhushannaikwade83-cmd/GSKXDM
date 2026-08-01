@@ -1,0 +1,256 @@
+=====================================
+SIGN UP / CREATE ACCOUNT IN LOGIN PAGE
+=====================================
+
+NOW AVAILABLE: Sign Up directly from Login page!
+
+✅ GSK users can sign up for GSK account
+✅ Digitrix users can sign up for Digitrix account
+✅ New accounts saved to Supabase with metadata
+✅ Auto-authenticated after sign up
+
+=====================================
+HOW TO SIGN UP
+=====================================
+
+Step 1: Select Company
+1. Go to localhost:5173
+2. Click "GSK Core Tech LLP" OR "Digitrix Media PVT LTD"
+3. Navigates to Login page
+
+Step 2: Switch to Sign Up Mode
+1. On Login page, look for button at bottom
+2. Click "Sign Up" link (highlighted in gold)
+3. Form changes to Sign Up mode
+4. Green banner appears: "📝 Creating new account..."
+5. Button text changes: "Access Dashboard" → "Create Account"
+
+Step 3: Fill Form
+1. Email: Enter new email (must not exist in Supabase)
+2. Password: Enter secure password
+3. Click "Create Account" button
+
+Step 4: Account Created
+1. Supabase creates new user with:
+   - Email: your_email@example.com
+   - Password: encrypted
+   - Metadata:
+     {
+       "company": "gsk_core_tech" (or "digitrix_media"),
+       "company_name": "GSK Core Tech LLP" (or "Digitrix Media PVT LTD")
+     }
+2. Auto-login happens
+3. Redirected to Dashboard
+4. Session created with UUID
+
+=====================================
+VISUAL CHANGES
+=====================================
+
+Sign In Mode (Default):
+┌─────────────────────────────────┐
+│  GSK CRM Login / Digitrix Login  │
+│  Professional Tech Solutions...  │
+│  [Email field]                   │
+│  [Password field]                │
+│  [Access Dashboard button]       │
+│                                  │
+│  ✨ Don't have account? Sign Up ✨│ ← Highlighted button
+│                                  │
+│  Supabase powered authentication │
+└─────────────────────────────────┘
+
+Sign Up Mode (After clicking "Sign Up"):
+┌─────────────────────────────────┐
+│  GSK CRM Login / Digitrix Login  │
+│  Professional Tech Solutions...  │
+│                                  │
+│  📝 Creating new account • ...   │ ← Green banner appears
+│                                  │
+│  [Email field]                   │
+│  [Password field]                │
+│  [Create Account button]         │ ← Button text changed
+│                                  │
+│  ✨ Already have account? Sign In ✨│ ← Toggle changes
+│                                  │
+│  Create new account with metadata│
+└─────────────────────────────────┘
+
+=====================================
+SIGN UP FEATURES
+=====================================
+
+1. Company-Specific Metadata
+   ✅ Account created with company identifier
+   ✅ Metadata stored in Supabase user_metadata
+   ✅ Prevents cross-company login later
+
+2. Auto-Authentication
+   ✅ After sign up → User automatically logged in
+   ✅ Session created with UUID
+   ✅ Redirects to Dashboard
+
+3. Database Save
+   ✅ User data saved in Supabase auth.users table
+   ✅ Company metadata stored
+   ✅ Password encrypted
+
+4. Visual Feedback
+   ✅ Green banner shows "Creating new account"
+   ✅ Button text changes to "Create Account"
+   ✅ Toggle changes from "Sign Up" to "Sign In"
+   ✅ Clear indication of mode
+
+=====================================
+TEST SIGN UP FLOW
+=====================================
+
+Test 1: GSK New Account
+1. Click "GSK Core Tech LLP"
+2. Click "Sign Up" toggle
+3. Email: newacc1@gsk.com
+4. Password: TestPass123!
+5. Click "Create Account"
+6. Expected:
+   - Account created ✅
+   - Auto-login ✅
+   - Dashboard shows GSK data ✅
+   - Session UUID visible ✅
+
+Test 2: Digitrix New Account
+1. Click "Digitrix Media PVT LTD"
+2. Click "Sign Up" toggle
+3. Email: newacc1@digitrix.com
+4. Password: TestPass123!
+5. Click "Create Account"
+6. Expected:
+   - Account created ✅
+   - Auto-login ✅
+   - Dashboard shows Digitrix data ✅
+   - Session UUID visible ✅
+
+Test 3: Sign In After Sign Up
+1. Logout
+2. Click same company
+3. Sign In mode (default)
+4. Email: newacc1@gsk.com
+5. Password: TestPass123!
+6. Click "Access Dashboard"
+7. Expected:
+   - Login success ✅
+   - Dashboard loads ✅
+   - Same company data ✅
+
+Test 4: Sign Up Error - Existing Email
+1. Click "Sign Up"
+2. Email: existing@email.com (already exists)
+3. Password: any password
+4. Click "Create Account"
+5. Expected:
+   - Error message: "User already exists" ❌
+   - Account not created ❌
+   - Stay on login page ❌
+
+=====================================
+SIGN UP FLOW IN CODE
+=====================================
+
+File: src/components/Login.jsx
+
+State Management:
+- isSignUp: boolean (tracks mode)
+- Form fields: email, password
+- Error handling: error message display
+- Loading state: button shows spinner
+
+Flow:
+1. User toggles isSignUp = false → true
+2. Form changes:
+   - Title remains same
+   - Banner appears (green)
+   - Button text: "Create Account"
+   - Toggle text: "Already have account? Sign In"
+
+3. User submits form
+4. handleSubmit() called
+5. Checks: isSignUp = true
+6. Calls signUpGSK() or signUpDigitrix()
+
+File: src/lib/supabaseAuth.js
+
+signUpGSK(email, password):
+1. Calls supabase.auth.signUp()
+2. Includes company metadata:
+   {
+     company: 'gsk_core_tech',
+     company_name: 'GSK Core Tech LLP'
+   }
+3. Returns { data, error }
+
+signUpDigitrix(email, password):
+1. Calls supabase.auth.signUp()
+2. Includes company metadata:
+   {
+     company: 'digitrix_media',
+     company_name: 'Digitrix Media PVT LTD'
+   }
+3. Returns { data, error }
+
+After Sign Up Success:
+1. Supabase creates user
+2. Metadata saved
+3. storeGSKSession() or storeDigitrixSession() called
+4. UUID generated
+5. App.jsx: handleLoginSuccess() called
+6. Navigation: → Dashboard
+
+=====================================
+CONSOLE LOGS (SIGN UP)
+=====================================
+
+Success:
+📝 GSK SignUp Attempt: newacc1@gsk.com
+Supabase SignUp Response: { data: {...}, error: null }
+✅ GSK Account Created
+✅ GSK Session Created
+
+Error - Email exists:
+📝 GSK SignUp Attempt: existing@gsk.com
+Supabase SignUp Response: { data: null, error: "User already exists" }
+❌ GSK SignUp Error: Error: User already exists
+
+=====================================
+VERIFY IN SUPABASE
+=====================================
+
+After sign up, check Supabase:
+
+1. Go to https://supabase.com
+2. Select project → Authentication → Users
+3. Find new user email
+4. Click user → View "User Metadata" or "Raw JSON"
+
+Should show:
+{
+  "company": "gsk_core_tech",
+  "company_name": "GSK Core Tech LLP"
+}
+
+If metadata missing → Check signUpGSK() function includes options.data
+
+=====================================
+NOW READY TO TEST!
+=====================================
+
+1. Restart: npm run dev
+2. Go to localhost:5173
+3. Select company
+4. Click "Sign Up"
+5. Create new account with email & password
+6. Account saved to Supabase ✅
+7. Auto-login to Dashboard ✅
+8. Session UUID visible ✅
+
+Done! Sign up is fully working! 🎉
+
+=====================================

@@ -1,0 +1,282 @@
+================================================================================
+                    LOGO PLACEMENT INSTRUCTIONS
+================================================================================
+
+You have already added your logos (1 JPEG + 1 PNG).
+Follow these steps to make them appear in your CRM:
+
+================================================================================
+                            STEP 1: FOLDER SETUP
+================================================================================
+
+Create a "public" folder in your project if it doesn't exist:
+
+Location:
+/Users/bhushan/Desktop/PROJECTS/GSKxDGT/public/
+
+Command to create:
+mkdir public
+
+================================================================================
+                         STEP 2: PLACE YOUR LOGOS
+================================================================================
+
+Move/Copy your logo files to the public folder:
+
+GSK LOGO:
+  Source: [your current location]
+  Destination: /Users/bhushan/Desktop/PROJECTS/GSKxDGT/public/gsk-logo.png
+  File Type: PNG
+
+DIGITRIX LOGO:
+  Source: [your current location]
+  Destination: /Users/bhushan/Desktop/PROJECTS/GSKxDGT/public/digitrix-logo.jpeg
+  File Type: JPEG
+
+================================================================================
+                         STEP 3: VERIFY FILE NAMES
+================================================================================
+
+After placing files, verify they are named exactly:
+
+✅ CORRECT FILE NAMES:
+  gsk-logo.png
+  digitrix-logo.jpeg
+
+❌ WRONG FILE NAMES (will NOT work):
+  gsk-logo.PNG (capital PNG)
+  gsk-logo.jpg (wrong extension - use .jpeg)
+  GSK-logo.png (capital letters)
+  digitrix.jpeg (needs full name)
+
+================================================================================
+                        STEP 4: VERIFY FILE PATH
+================================================================================
+
+Your folder structure should look like this:
+
+GSKxDGT/
+├── public/                      ← This folder
+│   ├── gsk-logo.png            ← Your GSK logo (PNG)
+│   └── digitrix-logo.jpeg      ← Your Digitrix logo (JPEG)
+├── src/
+│   ├── components/
+│   ├── lib/
+│   ├── App.jsx
+│   └── ... other files
+├── index.html
+├── package.json
+├── vite.config.js
+└── ... other files
+
+================================================================================
+                       STEP 5: START THE APP
+================================================================================
+
+1. Open Terminal
+2. Navigate to project:
+   cd /Users/bhushan/Desktop/PROJECTS/GSKxDGT
+
+3. Install dependencies (first time only):
+   npm install
+
+4. Start development server:
+   npm run dev
+
+5. Open your browser:
+   http://localhost:5173
+
+================================================================================
+                         STEP 6: TEST LOGOS
+================================================================================
+
+When the app loads, you should see on the login page:
+
+[GSK Logo]  ×  [Digitrix Logo]
+  Image       Symbol      Image
+
+Unified CRM Platform
+
+Email:    [________________]
+Password: [________________]
+
+[Login Button]
+
+================================================================================
+                      IF LOGOS DON'T APPEAR
+================================================================================
+
+1. Check file names are EXACTLY:
+   ✓ gsk-logo.png
+   ✓ digitrix-logo.jpeg
+
+2. Check folder is at correct location:
+   ✓ /Users/bhushan/Desktop/PROJECTS/GSKxDGT/public/
+
+3. Hard refresh your browser:
+   Mac: Cmd + Shift + R
+   Windows: Ctrl + Shift + R
+
+4. Check browser console for errors:
+   Press F12 → Click Console tab
+   Look for error messages about logo files
+
+5. Make sure npm dev server is running:
+   Should see: "Local: http://localhost:5173" in terminal
+
+================================================================================
+                      IF FILE NAMES ARE DIFFERENT
+================================================================================
+
+If your logos have different names, update the code:
+
+Edit: src/components/Login.jsx
+
+Find these lines and update to match your file names:
+
+CURRENT CODE:
+  src="/gsk-logo.png"
+  src="/digitrix-logo.jpeg"
+
+IF YOUR FILES ARE NAMED:
+  gsk.png → Change to: src="/gsk.png"
+  digitrix.jpg → Change to: src="/digitrix.jpg"
+  logo1.png → Change to: src="/logo1.png"
+  logo2.jpeg → Change to: src="/logo2.jpeg"
+
+================================================================================
+                         QUICK REFERENCE
+================================================================================
+
+File Locations:
+  GSK Logo: /public/gsk-logo.png
+  Digitrix: /public/digitrix-logo.jpeg
+
+File Names:
+  GSK: gsk-logo.png
+  Digitrix: digitrix-logo.jpeg
+
+File Extensions:
+  PNG: .png (lowercase)
+  JPEG: .jpeg (lowercase)
+
+App Location:
+  /Users/bhushan/Desktop/PROJECTS/GSKxDGT
+
+Run Command:
+  npm run dev
+
+Browser URL:
+  http://localhost:5173
+
+================================================================================
+                         LOGO SPECIFICATIONS
+================================================================================
+
+Recommended Logo Properties:
+  Size: 400x400px to 500x500px
+  Format: PNG (preferred) or JPEG
+  Background: Transparent (PNG) or white (JPEG)
+  Quality: High resolution (300+ DPI)
+  File Size: 50KB - 500KB
+
+Display in App:
+  Size shown: 90x90 pixels
+  Hover effect: Scales to 1.05x
+  Shadow: Drop shadow effect
+  Spacing: 10px gap between logos
+
+================================================================================
+                            CHECKLIST
+================================================================================
+
+Before starting the app:
+
+☐ 1. Created public/ folder
+☐ 2. Placed gsk-logo.png in public/
+☐ 3. Placed digitrix-logo.jpeg in public/
+☐ 4. File names are exactly correct
+☐ 5. Files are NOT in src/ or other folders
+☐ 6. Logo files exist at:
+      /Users/bhushan/Desktop/PROJECTS/GSKxDGT/public/
+
+Ready to run:
+
+☐ 7. Terminal open in project directory
+☐ 8. Run: npm install (first time only)
+☐ 9. Run: npm run dev
+☐ 10. Open: http://localhost:5173
+
+Testing:
+
+☐ 11. Both logos visible on login page
+☐ 12. Logos are correctly sized
+☐ 13. Logos have hover effect
+☐ 14. "Unified CRM Platform" text appears
+☐ 15. Login form works
+
+================================================================================
+                       COMMON ISSUES & FIXES
+================================================================================
+
+Issue: "Logos not showing"
+Fix:
+  1. Check file names (case-sensitive)
+  2. Check public/ folder location
+  3. Hard refresh browser (Cmd+Shift+R)
+  4. Check console for errors (F12)
+
+Issue: "Only one logo shows"
+Fix:
+  1. Check both files exist in public/
+  2. Check both file names are correct
+  3. Make sure extensions are exact (.png vs .jpg)
+
+Issue: "Images look pixelated"
+Fix:
+  1. Use higher resolution images (500x500px+)
+  2. Save as PNG for better quality
+  3. Reduce file compression
+
+Issue: "Page loads slowly"
+Fix:
+  1. Reduce image file size
+  2. Compress PNG/JPEG (use online tool)
+  3. Use modern image format (WebP if possible)
+
+Issue: "'npm: command not found'"
+Fix:
+  1. Install Node.js from nodejs.org
+  2. Restart terminal
+  3. Run: npm install
+
+================================================================================
+                          FINAL STEPS
+================================================================================
+
+1. Place logos in public/ folder ✓
+2. Verify file names match ✓
+3. Run: npm install ✓
+4. Run: npm run dev ✓
+5. Open: http://localhost:5173 ✓
+6. See logos on login page ✓
+7. Login and explore dashboard ✓
+
+You're done! Enjoy your unified CRM! 🎉
+
+================================================================================
+                     Questions or Issues?
+================================================================================
+
+1. Check LOGO_SETUP.md for detailed guide
+2. Check browser console (F12) for errors
+3. Verify file paths and names
+4. Make sure npm dev server is running
+5. Hard refresh browser (Cmd+Shift+R)
+
+Need more help? Refer to:
+  - GETTING_STARTED.md
+  - SETUP.md
+  - UNIFIED_CRM.md
+
+================================================================================

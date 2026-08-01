@@ -1,0 +1,198 @@
+=====================================
+SUPABASE USER METADATA SETUP
+=====================================
+
+CURRENT USERS IN SUPABASE
+=============================
+
+User 1: Digitrix Media
+- Email: digitrixmedia05@gmail.com
+- UID: 0ca788d6-7279-4008-9412-48739fce6303
+- Status: Confirmed
+- Last signed in: 07 Jul, 2026 18:02
+
+User 2: GSK Core Tech
+- Email: gskcoretech@gmail.com
+- UID: b4e4b720-5907-467d-991c-64cc55d50ad5
+- Status: Confirmed
+- Last signed in: (not yet logged in)
+
+=====================================
+ADD COMPANY METADATA TO USERS
+=====================================
+
+IMPORTANT: The users were created during Sign Up, which should have automatically added company metadata. To verify or manually add:
+
+Method 1: Via Supabase Dashboard (Recommended)
+=============================================
+
+For Digitrix User (digitrixmedia05@gmail.com):
+1. Go to Supabase Dashboard → Authentication → Users
+2. Click on digitrixmedia05@gmail.com
+3. Scroll to "User Metadata" section (or Raw JSON)
+4. Should already have:
+   {
+     "company": "digitrix_media",
+     "company_name": "Digitrix Media PVT LTD"
+   }
+5. If not present, manually add via SQL or update user profile
+
+For GSK User (gskcoretech@gmail.com):
+1. Go to Supabase Dashboard → Authentication → Users
+2. Click on gskcoretech@gmail.com
+3. Scroll to "User Metadata" section (or Raw JSON)
+4. Should already have:
+   {
+     "company": "gsk_core_tech",
+     "company_name": "GSK Core Tech LLP"
+   }
+5. If not present, manually add via SQL or update user profile
+
+Method 2: Via Supabase SQL (Advanced)
+=====================================
+
+If metadata is missing, run this SQL in Supabase SQL Editor:
+
+For Digitrix user:
+UPDATE auth.users
+SET raw_user_meta_data = jsonb_set(
+  COALESCE(raw_user_meta_data, '{}'::jsonb),
+  '{company}',
+  '"digitrix_media"'
+)
+WHERE email = 'digitrixmedia05@gmail.com';
+
+UPDATE auth.users
+SET raw_user_meta_data = jsonb_set(
+  raw_user_meta_data,
+  '{company_name}',
+  '"Digitrix Media PVT LTD"'
+)
+WHERE email = 'digitrixmedia05@gmail.com';
+
+For GSK user:
+UPDATE auth.users
+SET raw_user_meta_data = jsonb_set(
+  COALESCE(raw_user_meta_data, '{}'::jsonb),
+  '{company}',
+  '"gsk_core_tech"'
+)
+WHERE email = 'gskcoretech@gmail.com';
+
+UPDATE auth.users
+SET raw_user_meta_data = jsonb_set(
+  raw_user_meta_data,
+  '{company_name}',
+  '"GSK Core Tech LLP"'
+)
+WHERE email = 'gskcoretech@gmail.com';
+
+=====================================
+TEST LOGIN WITH REAL CREDENTIALS
+=====================================
+
+Test Digitrix Login:
+1. Go to localhost:5173
+2. Click "Digitrix Media PVT LTD" card
+3. Remain in "Sign In" mode
+4. Email: digitrixmedia05@gmail.com
+5. Password: (whatever was used during sign up)
+6. Click "Access Dashboard"
+7. Should log in and show Digitrix dashboard with UUID
+
+Test GSK Login:
+1. Go to localhost:5173
+2. Click "GSK Core Tech LLP" card
+3. Remain in "Sign In" mode
+4. Email: gskcoretech@gmail.com
+5. Password: (whatever was used during sign up)
+6. Click "Access Dashboard"
+7. Should log in and show GSK dashboard with UUID
+
+=====================================
+EXPECTED BEHAVIOR AFTER LOGIN
+=====================================
+
+Digitrix Login Success:
+- Dashboard shows: "Digitrix Media PVT LTD"
+- Company logo displayed
+- Session UUID shown in green badge: "🔐 xxxxxxxx"
+- localStorage has 'digitrix_session' with company metadata
+- Projects saved to digitrix_projects table
+
+GSK Login Success:
+- Dashboard shows: "GSK Core Tech LLP"
+- Company logo displayed
+- Session UUID shown in green badge: "🔐 xxxxxxxx"
+- localStorage has 'gsk_session' with company metadata
+- Projects saved to gsk_projects table
+
+=====================================
+TROUBLESHOOTING
+=====================================
+
+Issue: "This account is not registered for [Company]"
+→ Metadata not properly set
+→ Check Supabase Users page for metadata
+→ Run SQL update to add metadata
+
+Issue: User can't sign in
+→ Check if user is confirmed in Supabase
+→ Verify email and password are correct
+→ Check browser console for error logs
+
+Issue: Wrong company data showing in dashboard
+→ Check localStorage for session data
+→ Verify metadata in Supabase user object
+→ Check App.jsx selectedCompany state
+
+Issue: Projects not saving to database
+→ Verify gsk_projects and digitrix_projects tables exist
+→ Check SUPABASE_SETUP.sql was executed
+→ Verify RLS policies are enabled
+→ Check Supabase logs for errors
+
+=====================================
+VERIFY SETUP IS COMPLETE
+=====================================
+
+Checklist:
+✓ Supabase project created
+✓ Database tables created (gsk_projects, digitrix_projects)
+✓ Users created (digitrixmedia05@gmail.com, gskcoretech@gmail.com)
+✓ User metadata set (company: gsk_core_tech or digitrix_media)
+✓ Login page supports Sign In and Sign Up
+✓ Supabase auth functions implemented
+✓ Session UUID generation working
+✓ Dashboard displays company-specific data
+✓ Projects save to correct company table
+
+Everything should be working now!
+
+=====================================
+NEXT: TEST CREATE PROJECT
+=====================================
+
+After successful login:
+
+1. Click "Create New Project" button
+2. Fill in form:
+   - Project Name: Test Project
+   - Client Name: Test Client
+   - Company Name: [auto-filled]
+   - Contact: 1234567890
+   - Project Types: Select Website, Mobile App
+   - Quotation: 50000
+   - Description: Test description
+   - Deadline: [pick a date]
+3. Click "Create Project"
+4. Should redirect to dashboard
+5. New project should appear in Recent Projects list
+6. Project should be saved to company's table (gsk_projects or digitrix_projects)
+
+Verify in Supabase:
+- Go to SQL Editor
+- Run: SELECT * FROM gsk_projects; or SELECT * FROM digitrix_projects;
+- Should see created project with all details
+
+=====================================

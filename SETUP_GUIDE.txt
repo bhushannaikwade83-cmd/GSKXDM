@@ -1,0 +1,244 @@
+=====================================
+CRM APPLICATION SETUP GUIDE
+=====================================
+
+STEP 1: DATABASE SETUP (Supabase)
+=====================================
+
+1. Go to https://supabase.com and log in to your project
+2. Navigate to SQL Editor
+3. Create a new query and paste the entire content of SUPABASE_SETUP.sql
+4. Execute the query to create:
+   - gsk_projects table (for GSK Core Tech LLP)
+   - digitrix_projects table (for Digitrix Media PVT LTD)
+   - Indexes for performance optimization
+   - Row Level Security (RLS) policies
+
+VERIFY TABLES CREATED:
+- Go to Table Editor in Supabase
+- You should see "gsk_projects" and "digitrix_projects" tables
+- Each table has columns:
+  id, project_name, client_name, company_name, contact, type, quotation, description, deadline, created_at, updated_at
+
+=====================================
+STEP 2: ENVIRONMENT VARIABLES
+=====================================
+
+The project already has .env.local configured with:
+- VITE_SUPABASE_URL=https://cddnbswcfqchzkdvalqs.supabase.co
+- VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+⚠️  DO NOT COMMIT .env.local to Git (already in .gitignore)
+
+If using a different Supabase project, update these values:
+1. Open .env.local
+2. Replace VITE_SUPABASE_URL with your project URL
+3. Replace VITE_SUPABASE_ANON_KEY with your anon key
+4. Save and restart the development server
+
+=====================================
+STEP 3: AUTHENTICATION SETUP (Supabase)
+=====================================
+
+The application uses separate email/password authentication for each company.
+
+No additional setup needed - Auth is handled by Supabase automatically.
+
+Company Authentication Details:
+- GSK Core Tech: company = 'gsk_core_tech'
+- Digitrix Media: company = 'digitrix_media'
+
+User metadata automatically stores:
+- company: company identifier
+- company_name: full company name
+
+=====================================
+STEP 4: COMPANY LOGOS
+=====================================
+
+Place company logos in the public folder:
+- /public/gsk-logo.jpeg     (GSK Core Tech logo)
+- /public/digitrix-logo.png (Digitrix Media logo)
+
+Both logos are referenced in CompanySelector.jsx and Dashboard.jsx
+
+=====================================
+STEP 5: RUNNING THE APPLICATION
+=====================================
+
+1. Install dependencies:
+   npm install
+
+2. Start development server:
+   npm run dev
+
+3. Open browser to http://localhost:5173
+
+4. You'll see the Company Selector page with both company cards
+
+=====================================
+STEP 6: APPLICATION FLOW
+=====================================
+
+1. COMPANY SELECTOR
+   - User sees two cards: GSK Core Tech and Digitrix Media
+   - Click "Login →" on either card to select company
+
+2. LOGIN PAGE (Company-Specific)
+   - Enter email and password for the selected company
+   - Company-specific authentication from Supabase
+   - Company metadata stored in user session
+
+3. DASHBOARD
+   - Shows company-specific projects
+   - Displays analytics cards (customers, deals, revenue, team)
+   - Recent projects from company's database table
+   - "Create New Project" button to add projects
+
+4. CREATE PROJECT FORM
+   - Full-page dedicated form (not modal)
+   - Fields: Project Name, Client Name, Company, Contact, Project Types (multi-select), Quotation, Description, Deadline
+   - Saves to company-specific table (gsk_projects or digitrix_projects)
+   - Auto-redirect to dashboard after creation
+
+5. LOGOUT
+   - Clears session and returns to Company Selector
+   - Can log in again with different company
+
+=====================================
+STEP 7: TESTING THE SETUP
+=====================================
+
+Test Flow 1: GSK Core Tech
+1. Select "GSK Core Tech LLP" on Company Selector
+2. Enter test email and password (create account if needed)
+3. Login succeeds and shows GSK dashboard
+4. Create a project → saves to gsk_projects table
+5. Logout → back to Company Selector
+
+Test Flow 2: Digitrix Media
+1. Select "Digitrix Media PVT LTD" on Company Selector
+2. Enter test email and password (create account if needed)
+3. Login succeeds and shows Digitrix dashboard
+4. Create a project → saves to digitrix_projects table
+5. Verify projects from GSK don't appear in Digitrix dashboard
+
+=====================================
+STEP 8: DATABASE COLUMNS EXPLAINED
+=====================================
+
+Column Name    | Type        | Description
+---------------|-------------|----------------------------------
+id             | BIGSERIAL   | Unique project identifier (auto-generated)
+project_name   | VARCHAR(255)| Name of the project
+client_name    | VARCHAR(255)| Name of the client
+company_name   | VARCHAR(255)| Company name (GSK or Digitrix)
+contact        | VARCHAR(20) | Client phone number or contact
+type           | TEXT[]      | Array of project types (e.g., ["Website", "Mobile App"])
+quotation      | DECIMAL     | Project cost/quotation amount
+description    | TEXT        | Detailed project description
+deadline       | DATE        | Project deadline date
+created_at     | TIMESTAMP   | When project was created (UTC)
+updated_at     | TIMESTAMP   | When project was last updated (UTC)
+
+=====================================
+STEP 9: TROUBLESHOOTING
+=====================================
+
+Issue: "Supabase not configured"
+→ Check .env.local has correct VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+→ Restart development server after updating .env.local
+
+Issue: Login fails with "This account is not registered for [Company]"
+→ You're trying to log in with an account from the other company
+→ Create a new account for the selected company
+→ Or log out and select the correct company
+
+Issue: Projects not showing in dashboard
+→ Verify tables (gsk_projects, digitrix_projects) exist in Supabase
+→ Check RLS policies are enabled and allow SELECT
+→ Check projects were created in the correct company table
+
+Issue: Database errors
+→ Go to Supabase Dashboard → Logs
+→ Check for any error messages
+→ Verify table structure matches schema in SUPABASE_SETUP.sql
+
+=====================================
+STEP 10: PROJECT TYPES AVAILABLE
+=====================================
+
+Users can select multiple project types:
+- Website
+- Mobile App
+- Web Application
+- Desktop Software
+- E-commerce
+- SaaS Platform
+- API/Backend
+- CMS
+- Other
+
+=====================================
+FILE STRUCTURE
+=====================================
+
+src/
+├── components/
+│   ├── CompanySelector.jsx      # Landing page with company cards
+│   ├── CompanySelector.css      # Styling for selector
+│   ├── Login.jsx                # Company-specific login
+│   ├── Login.css                # Login styling
+│   ├── Dashboard.jsx            # Main dashboard
+│   ├── Dashboard.css            # Dashboard styling
+│   ├── NewProjectPage.jsx       # Project creation form
+│   └── NewProjectPage.css       # Form styling
+├── lib/
+│   ├── supabase.js              # Project CRUD functions (company-aware)
+│   └── supabaseAuth.js          # Company-specific auth functions
+├── App.jsx                       # Main app with routing
+├── App.css                       # App styling
+└── main.jsx                      # Entry point
+
+public/
+├── gsk-logo.jpeg                # GSK company logo
+└── digitrix-logo.png            # Digitrix company logo
+
+.env.local                        # Supabase credentials (DO NOT COMMIT)
+SUPABASE_SETUP.sql               # Database creation script
+SETUP_GUIDE.txt                  # This file
+
+=====================================
+PRODUCTION DEPLOYMENT
+=====================================
+
+Before deploying to production:
+
+1. Update Supabase RLS policies to be more restrictive
+   - Current policies allow all authenticated users
+   - Consider filtering by user email or company metadata
+
+2. Generate new API keys for production
+   - Go to Supabase Project Settings → API
+   - Create production keys (different from development)
+
+3. Update .env for production environment
+   - Use production Supabase URL and key
+
+4. Enable email verification for user sign up
+   - Go to Supabase Authentication → Providers → Email
+
+5. Set up SMTP for email notifications
+   - Configure in Supabase → Project Settings → SMTP
+
+6. Set up backups in Supabase
+   - Enable daily backups for production database
+
+=====================================
+SUPPORT & DOCUMENTATION
+=====================================
+
+React Documentation: https://react.dev
+Framer Motion: https://www.framer.com/motion/
+Supabase: https://supabase.com/docs
+Vite: https://vitejs.dev

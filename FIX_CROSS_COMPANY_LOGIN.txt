@@ -1,0 +1,160 @@
+=====================================
+CROSS-COMPANY LOGIN PREVENTION FIX
+=====================================
+
+PROBLEM FIXED:
+Users could login to GSK with Digitrix email (or vice versa)
+
+ROOT CAUSE:
+Code checked: "if (metadata.company AND metadata.company !== GSK)"
+This allowed login if metadata was empty!
+
+SOLUTION:
+Changed to: "if (!metadata.company OR metadata.company !== GSK)"
+Now ALWAYS checks company, blocks mismatched accounts
+
+=====================================
+WHAT CHANGED
+=====================================
+
+File: src/lib/supabaseAuth.js
+
+OLD (WRONG):
+if (data.user?.user_metadata?.company && data.user.user_metadata.company !== COMPANIES.GSK) {
+  throw new Error('This account is not registered for GSK Core Tech')
+}
+// Problem: If metadata is empty → allows login anyway!
+
+NEW (CORRECT):
+const userCompany = data.user?.user_metadata?.company
+if (!userCompany || userCompany !== COMPANIES.GSK) {
+  throw new Error('This account is not registered for GSK Core Tech')
+}
+// Solution: If metadata empty OR company mismatch → blocks login!
+
+Applied to BOTH:
+- signInGSK() function
+- signInDigitrix() function
+
+=====================================
+HOW IT WORKS NOW
+=====================================
+
+Scenario 1: GSK User Logs Into GSK
+1. Email: gsk.user@test.com
+2. Supabase retrieves: user_metadata.company = 'gsk_core_tech'
+3. Check: userCompany === 'gsk_core_tech' ✅
+4. Login: SUCCESS ✅
+5. Access: gsk_projects table ✅
+
+Scenario 2: Digitrix User Tries GSK Login
+1. Email: digitrix.user@test.com
+2. Supabase retrieves: user_metadata.company = 'digitrix_media'
+3. Check: userCompany !== 'gsk_core_tech' ❌
+4. Error: "This account is not registered for GSK Core Tech"
+5. Login: BLOCKED ❌
+6. Access: DENIED ❌
+
+Scenario 3: Digitrix User Logs Into Digitrix
+1. Email: digitrix.user@test.com
+2. Supabase retrieves: user_metadata.company = 'digitrix_media'
+3. Check: userCompany === 'digitrix_media' ✅
+4. Login: SUCCESS ✅
+5. Access: digitrix_projects table ✅
+
+Scenario 4: GSK User Tries Digitrix Login
+1. Email: gsk.user@test.com
+2. Supabase retrieves: user_metadata.company = 'gsk_core_tech'
+3. Check: userCompany !== 'digitrix_media' ❌
+4. Error: "This account is not registered for Digitrix Media"
+5. Login: BLOCKED ❌
+6. Access: DENIED ❌
+
+=====================================
+CONSOLE LOGS (DEBUGGING)
+=====================================
+
+When cross-company login is BLOCKED:
+
+🔐 GSK SignIn Attempt: digitrix.user@test.com
+Supabase Response: { data: { user: { user_metadata: { company: 'digitrix_media' } } }, error: null }
+User Metadata: { company: 'digitrix_media', company_name: 'Digitrix Media PVT LTD' }
+User Company: digitrix_media Expected: gsk_core_tech
+❌ Account not registered for GSK. Company: digitrix_media
+❌ GSK SignIn Error: Error: This account is not registered for GSK Core Tech
+
+Then on website:
+Error message shows: "This account is not registered for GSK Core Tech"
+Login form clears
+User cannot proceed
+
+=====================================
+TESTING THE FIX
+=====================================
+
+Test 1: Block Digitrix user from GSK login
+1. Restart: npm run dev
+2. Go to localhost:5173
+3. Click "GSK Core Tech LLP"
+4. Email: digitrix@test.com (Digitrix account)
+5. Password: digitrix_password
+6. Click "Access Dashboard"
+7. Expected: ERROR "This account is not registered for GSK Core Tech"
+8. Result: ✅ BLOCKED (should not login)
+
+Test 2: Block GSK user from Digitrix login
+1. Click back to Company Selector
+2. Click "Digitrix Media PVT LTD"
+3. Email: gsk@test.com (GSK account)
+4. Password: gsk_password
+5. Click "Access Dashboard"
+6. Expected: ERROR "This account is not registered for Digitrix Media"
+7. Result: ✅ BLOCKED (should not login)
+
+Test 3: Allow GSK login with GSK account
+1. Click back to Company Selector
+2. Click "GSK Core Tech LLP"
+3. Email: gsk@test.com (GSK account)
+4. Password: gsk_password
+5. Click "Access Dashboard"
+6. Expected: Login SUCCESS, dashboard shows
+7. Result: ✅ ALLOWED (correct login)
+
+Test 4: Allow Digitrix login with Digitrix account
+1. Logout
+2. Click "Digitrix Media PVT LTD"
+3. Email: digitrix@test.com (Digitrix account)
+4. Password: digitrix_password
+5. Click "Access Dashboard"
+6. Expected: Login SUCCESS, dashboard shows
+7. Result: ✅ ALLOWED (correct login)
+
+All tests passing = ✅ SECURITY FIXED
+
+=====================================
+VERIFICATION IN SUPABASE
+=====================================
+
+Check user metadata in Supabase:
+
+1. Go to https://supabase.com
+2. Select project → Authentication → Users
+3. Click on each user email
+4. Scroll to "User Metadata" or "Raw JSON"
+
+GSK User should have:
+{
+  "company": "gsk_core_tech",
+  "company_name": "GSK Core Tech LLP"
+}
+
+Digitrix User should have:
+{
+  "company": "digitrix_media",
+  "company_name": "Digitrix Media PVT LTD"
+}
+
+If metadata is empty → User created before fix
+If metadata correct → User registered with proper company
+
+=====================================

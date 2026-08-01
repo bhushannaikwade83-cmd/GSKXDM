@@ -1,0 +1,241 @@
+=====================================
+COMPLETE FIX GUIDE - DATABASE SAVING
+=====================================
+
+TWO PROBLEMS FIXED:
+
+Problem 1: Tables not created
+Problem 2: Type column array format error
+
+=====================================
+FIX 1: CREATE DATABASE TABLES
+=====================================
+
+STEP 1: Go to Supabase SQL Editor
+- Open https://supabase.com
+- Select "DIGITRIX MEDIA FREE" project
+- Click "SQL Editor" (left sidebar)
+- Click "New Query"
+
+STEP 2: Copy-Paste This SQL
+
+-- Create GSK projects table
+CREATE TABLE public.gsk_projects (
+  id BIGSERIAL PRIMARY KEY,
+  project_name VARCHAR(255) NOT NULL,
+  client_name VARCHAR(255) NOT NULL,
+  company_name VARCHAR(255) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  type TEXT[] NOT NULL,
+  quotation DECIMAL(12, 2) NOT NULL,
+  description TEXT,
+  deadline DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create Digitrix projects table
+CREATE TABLE public.digitrix_projects (
+  id BIGSERIAL PRIMARY KEY,
+  project_name VARCHAR(255) NOT NULL,
+  client_name VARCHAR(255) NOT NULL,
+  company_name VARCHAR(255) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  type TEXT[] NOT NULL,
+  quotation DECIMAL(12, 2) NOT NULL,
+  description TEXT,
+  deadline DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Enable Row Level Security
+ALTER TABLE public.gsk_projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.digitrix_projects ENABLE ROW LEVEL SECURITY;
+
+-- Create RLS Policies for GSK
+CREATE POLICY "allow_insert_gsk" ON public.gsk_projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "allow_read_gsk" ON public.gsk_projects FOR SELECT USING (true);
+CREATE POLICY "allow_update_gsk" ON public.gsk_projects FOR UPDATE USING (true);
+CREATE POLICY "allow_delete_gsk" ON public.gsk_projects FOR DELETE USING (true);
+
+-- Create RLS Policies for Digitrix
+CREATE POLICY "allow_insert_digitrix" ON public.digitrix_projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "allow_read_digitrix" ON public.digitrix_projects FOR SELECT USING (true);
+CREATE POLICY "allow_update_digitrix" ON public.digitrix_projects FOR UPDATE USING (true);
+CREATE POLICY "allow_delete_digitrix" ON public.digitrix_projects FOR DELETE USING (true);
+
+-- Grant permissions to anon and authenticated users
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.gsk_projects TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.digitrix_projects TO anon, authenticated;
+
+STEP 3: Click "RUN" button (green)
+
+Wait for: "Query executed successfully"
+
+STEP 4: Verify Tables Created
+
+Run this query:
+SELECT table_name FROM information_schema.tables
+WHERE table_name IN ('gsk_projects', 'digitrix_projects');
+
+Should return 2 rows.
+
+=====================================
+FIX 2: TYPE ARRAY FORMAT (AUTOMATIC)
+=====================================
+
+ALREADY FIXED in src/lib/supabase.js
+
+The createProject() function now:
+1. Receives type as string: "Website, Mobile App"
+2. Splits by comma: ["Website", "Mobile App"]
+3. Trims whitespace: ["Website", "Mobile App"]
+4. Sends as array to Supabase: ["Website", "Mobile App"] ✅
+
+No action needed - just restart dev server.
+
+=====================================
+COMPLETE TESTING WORKFLOW
+=====================================
+
+STEP 1: Restart Dev Server
+$ npm run dev
+
+STEP 2: Login to App
+1. Go to localhost:5173
+2. Click "GSK Core Tech LLP" or "Digitrix Media PVT LTD"
+3. Sign In or Sign Up with credentials
+4. Open DevTools Console (F12)
+
+STEP 3: Create New Project
+1. Click "Create New Project" button
+2. Fill form:
+   Project Name: Test Project
+   Client Name: Test Client
+   Company Name: [auto-filled]
+   Contact: 9876543210
+   Project Types: Select "Website" (click dropdown)
+   Quotation: 50000
+   Description: This is a test project
+   Deadline: 2026-07-20
+3. Click "Create Project"
+
+STEP 4: Check Console Logs
+Look for this sequence:
+
+🚀 handleCreateProject called
+Selected Company: gsk_core_tech (or digitrix_media)
+Project Data: { projectName: 'Test Project', ... }
+
+📝 Creating Project for company: gsk_core_tech
+Target Table: gsk_projects
+Type Array: ["Website"]
+Object to Insert: {
+  project_name: 'Test Project',
+  client_name: 'Test Client',
+  company_name: 'GSK Core Tech LLP',
+  contact: '9876543210',
+  type: ["Website"],
+  quotation: 50000,
+  description: 'This is a test project',
+  deadline: '2026-07-20',
+  created_at: '2026-07-12T...'
+}
+
+Supabase Response: {
+  data: [{
+    id: 1,
+    project_name: 'Test Project',
+    ...all_fields
+  }],
+  error: null
+}
+
+✅ Project Created Successfully: [...]
+
+📂 Fetching Projects for company: gsk_core_tech
+Querying Table: gsk_projects
+Supabase Response: { data: [...], error: null }
+✅ Projects Fetched: 1 projects
+
+STEP 5: Verify in Dashboard
+- Project should appear in "Recent Projects" section
+- Shows all details (name, client, type, quotation, deadline)
+
+STEP 6: Verify in Supabase
+1. Go to https://supabase.com
+2. Select project → SQL Editor
+3. Run: SELECT * FROM gsk_projects;
+   (or: SELECT * FROM digitrix_projects;)
+4. Should see your created project row
+5. Column 'type' should show: {Website}
+
+STEP 7: Test With Multiple Types
+1. Create another project
+2. Select multiple types: "Website", "Mobile App", "E-commerce"
+3. Check console: Type Array: ["Website", "Mobile App", "E-commerce"]
+4. In Supabase, type should show: {Website,"Mobile App","E-commerce"}
+
+=====================================
+IF STILL NOT WORKING
+=====================================
+
+Issue: Still getting "malformed array literal" error
+- Check console for Type Array
+- If it shows string instead of array, there's still a bug
+- Restart dev server: npm run dev
+
+Issue: Project in dashboard but not in Supabase
+- Check console for ❌ Error or ⚠️ Using fallback
+- Go to Supabase Logs (if available)
+- Verify tables were created with correct column names
+- Verify RLS policies are enabled
+
+Issue: "relation 'gsk_projects' does not exist" error
+- Tables not created
+- Go back to FIX 1 and run SQL
+
+Issue: Permission denied error
+- RLS policies blocking
+- Make sure GRANT permissions were executed
+- Check Authentication → Policies in Supabase
+
+Issue: Quotation shows as text not number
+- Column type might be TEXT instead of DECIMAL
+- Recreate table with correct column type
+
+=====================================
+SUCCESS CHECKLIST
+=====================================
+
+✅ Tables created (gsk_projects, digitrix_projects)
+✅ Tables have TEXT[] type column
+✅ RLS enabled
+✅ Policies created
+✅ Permissions granted
+✅ Dev server restarted
+✅ User logged in
+✅ Form shows no validation errors
+✅ Console shows 🚀 and ✅ logs
+✅ Project appears in dashboard
+✅ Supabase SQL query returns project
+✅ Type shows as array {Website}
+
+All ✅ = Everything is working! 🚀
+
+=====================================
+NEXT: CREATE MULTIPLE PROJECTS
+=====================================
+
+After first project works:
+
+1. Create 2-3 more projects for same company
+2. Verify all appear in Recent Projects
+3. Verify all save to database
+4. Test switching companies
+5. Create projects for other company
+6. Verify data isolation (GSK projects don't appear in Digitrix)
+7. Test update/delete (if implemented)
+
+=====================================

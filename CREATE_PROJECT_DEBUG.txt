@@ -1,0 +1,277 @@
+=====================================
+CREATE PROJECT - DATABASE CONNECTION
+=====================================
+
+YES, Create Project IS Connected to Database! ✅
+
+=====================================
+DATA FLOW
+=====================================
+
+1. User fills form in NewProjectPage.jsx
+2. Clicks "Create Project" button
+3. handleSubmit() validates form
+4. onSubmit(dataToSubmit) called → App.jsx handleCreateProject()
+5. handleCreateProject():
+   - Logs: 🚀 handleCreateProject called
+   - Logs: Selected Company: [company_id]
+   - Logs: Project Data: [form_data]
+   - Calls createProject(projectData, selectedCompany)
+
+6. createProject() in supabase.js:
+   - Logs: 📝 Creating Project for company: [company]
+   - Determines table: gsk_projects or digitrix_projects
+   - Logs: Target Table: [table_name]
+   - Converts data to database format
+   - Logs: Object to Insert: [data]
+   - Executes: supabase.from(tableName).insert([object])
+   - Logs: Supabase Response: { data, error }
+
+7. After success:
+   - Logs: ✅ Project Created Successfully: [response]
+   - fetchProjects() refreshes project list
+   - Returns to Dashboard
+   - New project appears in "Recent Projects"
+
+8. After error:
+   - Logs: ❌ Error or Database Error
+   - Falls back to local state storage
+   - Still shows in dashboard (but not saved to Supabase)
+
+=====================================
+HOW TO TEST & VERIFY
+=====================================
+
+Step 1: Login & Navigate to Create Project
+1. Open localhost:5173
+2. Click company card (GSK or Digitrix)
+3. Sign In or Sign Up
+4. Click "Create New Project" button
+5. Open DevTools → Console (F12)
+
+Step 2: Fill Form & Submit
+1. Fill all required fields:
+   - Project Name: Test Project
+   - Client Name: Test Client
+   - Company Name: (auto-filled)
+   - Contact: 9876543210
+   - Project Types: Select Website
+   - Quotation: 50000
+   - Description: Test description
+   - Deadline: Pick any date
+2. Click "Create Project"
+3. Watch Console for logs
+
+Step 3: Check Console Logs
+Look for this sequence:
+
+🚀 handleCreateProject called
+Selected Company: gsk_core_tech (or digitrix_media)
+Project Data: {
+  projectName: 'Test Project',
+  clientName: 'Test Client',
+  companyName: 'GSK Core Tech LLP',
+  contact: '9876543210',
+  type: 'Website',
+  quotation: '50000',
+  description: 'Test description',
+  deadline: '2026-07-15'
+}
+
+📝 Creating Project for company: gsk_core_tech
+Target Table: gsk_projects
+Object to Insert: {
+  project_name: 'Test Project',
+  client_name: 'Test Client',
+  company_name: 'GSK Core Tech LLP',
+  contact: '9876543210',
+  type: 'Website',
+  quotation: 50000,
+  description: 'Test description',
+  deadline: '2026-07-15',
+  created_at: '2026-07-12T...'
+}
+
+Supabase Response: {
+  data: [{ id: 1, ...all_fields }],
+  error: null
+}
+
+✅ Project Created Successfully: [response]
+
+📂 Fetching Projects for company: gsk_core_tech
+Querying Table: gsk_projects
+Supabase Response: { data: [...projects], error: null }
+✅ Projects Fetched: 1 projects
+
+Step 4: Verify in Dashboard
+- Project should appear in "Recent Projects" list
+- Shows: Project Name, Client, Type, Quotation, Deadline
+
+Step 5: Verify in Supabase
+1. Go to Supabase Dashboard
+2. Navigate to SQL Editor
+3. Run: SELECT * FROM gsk_projects;
+   (or: SELECT * FROM digitrix_projects;)
+4. Should see created project with all fields
+
+=====================================
+TROUBLESHOOTING
+=====================================
+
+Issue 1: Form Validation Error
+Symptom: Red errors under fields, project not submitted
+Console: No 🚀 handleCreateProject log
+Fix: Ensure all fields are filled
+     - Project Name (required)
+     - Client Name (required)
+     - Contact (required)
+     - Quotation (required)
+     - Project Types (select at least one)
+
+Issue 2: "Error creating project" in Console
+Symptom: ❌ Error creating project: [error]
+        Project still appears in dashboard (local fallback)
+Possible Causes:
+  A) Database tables not created
+     → Run SUPABASE_SETUP.sql in Supabase SQL Editor
+
+  B) RLS policies blocking insert
+     → Go to Supabase → Authentication → Policies
+     → Check if INSERT policy exists for table
+     → May need to adjust policy
+
+  C) Supabase URL or Key incorrect
+     → Check .env.local has correct values
+     → Restart dev server: npm run dev
+
+  D) Column name mismatch
+     → Verify table columns match field names in code
+     → type, project_name, client_name, etc.
+
+Issue 3: Project appears locally but not in Supabase
+Symptom: Project shows in dashboard
+        But not in Supabase table query
+        Logs show: ⚠️ Using fallback local storage
+Console: ❌ Error creating project
+Fix: This means database connection failed
+     Follow Issue 2 troubleshooting steps
+
+Issue 4: Wrong company table used
+Symptom: Project created but in wrong table
+        (GSK project in digitrix_projects table, or vice versa)
+Console: Target Table: digitrix_projects (but should be gsk_projects)
+Fix: Check selectedCompany state
+     - Add this to console: JSON.parse(localStorage.getItem('gsk_session')).company
+     - Or: JSON.parse(localStorage.getItem('digitrix_session')).company
+     - Verify matches selected company
+
+Issue 5: Quotation saved as string instead of number
+Symptom: Quotation appears as "50000" (string) in database
+Database: Type shows as text instead of number
+Fix: Code already converts: parseFloat(projectData.quotation)
+     If still string, check database column type
+     Should be DECIMAL(12, 2), not TEXT
+
+=====================================
+WHAT GETS SAVED TO DATABASE
+=====================================
+
+Database Table: gsk_projects or digitrix_projects
+
+Columns:
+- id: BIGSERIAL (auto-generated by Supabase)
+- project_name: VARCHAR(255) - From form "Project Name"
+- client_name: VARCHAR(255) - From form "Client Name"
+- company_name: VARCHAR(255) - From form "Company Name"
+- contact: VARCHAR(20) - From form "Contact"
+- type: TEXT[] - From form "Project Types" (array joined by comma)
+- quotation: DECIMAL(12, 2) - From form "Quotation" (converted to number)
+- description: TEXT - From form "Description"
+- deadline: DATE - From form "Deadline"
+- created_at: TIMESTAMP - Auto-generated when inserted
+- updated_at: TIMESTAMP - Auto-generated (initially same as created_at)
+
+Example Saved Record:
+{
+  id: 1,
+  project_name: "Test Project",
+  client_name: "Test Client",
+  company_name: "GSK Core Tech LLP",
+  contact: "9876543210",
+  type: "Website, Mobile App",
+  quotation: 50000.00,
+  description: "Test description",
+  deadline: "2026-07-15",
+  created_at: "2026-07-12T10:30:45.000Z",
+  updated_at: "2026-07-12T10:30:45.000Z"
+}
+
+=====================================
+VERIFY COMPLETE SETUP
+=====================================
+
+Checklist for working Create Project:
+
+Database:
+□ Supabase project created
+□ gsk_projects table created
+□ digitrix_projects table created
+□ Both tables have correct columns
+□ RLS policies enabled for INSERT
+
+Environment:
+□ .env.local has VITE_SUPABASE_URL
+□ .env.local has VITE_SUPABASE_ANON_KEY
+□ Dev server restarted after .env changes
+
+Authentication:
+□ User is logged in (not on CompanySelector)
+□ selectedCompany state is set
+□ Session stored in localStorage
+
+Code:
+□ NewProjectPage.jsx imported in App.jsx
+□ createProject() in supabase.js
+□ handleCreateProject() in App.jsx
+□ All import statements correct
+
+Testing:
+□ Can see Create Project button on dashboard
+□ Form validates and accepts input
+□ Console shows all debug logs
+□ Project appears in dashboard after submit
+□ Project appears in Supabase table
+
+=====================================
+LIVE DEBUGGING COMMANDS
+=====================================
+
+In Browser Console (F12):
+
+Check if user logged in:
+localStorage.getItem('gsk_session') || localStorage.getItem('digitrix_session')
+
+Get company:
+JSON.parse(localStorage.getItem('gsk_session'))?.company
+
+Test database connection:
+import { supabase } from './src/lib/supabase.js'
+supabase.from('gsk_projects').select('*').then(r => console.log(r))
+
+Check table exists:
+supabase.from('gsk_projects').select('count').then(r => console.log('Table exists:', !r.error))
+
+Manual insert (testing):
+supabase.from('gsk_projects').insert([{
+  project_name: 'Manual Test',
+  client_name: 'Test',
+  company_name: 'GSK',
+  contact: '1234',
+  type: 'Website',
+  quotation: 5000,
+  description: 'test',
+  deadline: '2026-07-15'
+}]).then(r => console.log(r))
+
+=====================================

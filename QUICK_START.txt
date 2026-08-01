@@ -1,0 +1,266 @@
+=====================================
+QUICK START GUIDE
+=====================================
+
+GET UP AND RUNNING IN 5 MINUTES
+=====================================
+
+1. INSTALL DEPENDENCIES
+   $ npm install
+
+2. CONFIGURE SUPABASE
+   ✓ .env.local already has credentials
+   ✓ If using different project, update VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+
+3. CREATE DATABASE TABLES
+   - Go to Supabase SQL Editor
+   - Copy entire SUPABASE_SETUP.sql content
+   - Execute query
+   - Tables gsk_projects and digitrix_projects are now created
+
+4. START DEVELOPMENT SERVER
+   $ npm run dev
+   Open http://localhost:5173
+
+5. TEST THE APPLICATION
+   ✓ You'll see Company Selector with two cards
+   ✓ Click "Login →" on either company
+   ✓ Create test accounts for GSK and Digitrix
+   ✓ Create projects and verify they save to correct table
+   ✓ Log out and verify other company's projects don't appear
+
+=====================================
+APPLICATION STRUCTURE
+=====================================
+
+src/
+├── App.jsx                          Main app routing
+├── components/
+│   ├── CompanySelector.jsx          First page (select company)
+│   ├── Login.jsx                    Company-specific login
+│   ├── Dashboard.jsx                Main interface
+│   ├── NewProjectPage.jsx           Create project form
+│   └── [component].css              Corresponding styles
+├── lib/
+│   ├── supabaseAuth.js              Company-specific auth
+│   └── supabase.js                  Company-aware database functions
+└── main.jsx                         Entry point
+
+=====================================
+KEY FILES TO UNDERSTAND
+=====================================
+
+1. App.jsx (ROUTING & STATE)
+   - Manages currentPage state ('companySelector', 'login', 'dashboard', 'newProject')
+   - Manages selectedCompany ('gsk_core_tech' or 'digitrix_media')
+   - Passes company to all child components
+
+2. supabaseAuth.js (AUTHENTICATION)
+   - signInGSK(email, password)        → Login for GSK company
+   - signInDigitrix(email, password)   → Login for Digitrix company
+   - getUserCompany(user)              → Extract company from session
+
+3. supabase.js (DATABASE)
+   - createProject(data, company)      → Save to company's table
+   - getProjects(company)              → Fetch company's projects
+   - Other CRUD functions
+
+4. CompanySelector.jsx (LANDING PAGE)
+   - onSelectGSK callback              → Sets selectedCompany to 'gsk_core_tech'
+   - onSelectDigitrix callback         → Sets selectedCompany to 'digitrix_media'
+
+5. Login.jsx (AUTHENTICATION FORM)
+   - Uses selectedCompany from props
+   - Calls signInGSK() or signInDigitrix()
+   - Passes user object back to App
+
+6. Dashboard.jsx (MAIN INTERFACE)
+   - Displays projects from selectedCompany's table only
+   - Shows company logos and branding
+   - Navigation to create project or logout
+
+=====================================
+HOW DATA FLOWS
+=====================================
+
+User selects company
+    ↓
+Calls handleSelectCompany(company)
+    ↓
+Sets selectedCompany state
+    ↓
+Navigates to Login page
+    ↓
+Login receives selectedCompany as prop
+    ↓
+User enters email/password
+    ↓
+Calls signInGSK() or signInDigitrix()
+    ↓
+Auth succeeds, returns user with metadata.company
+    ↓
+App extracts company from user via getUserCompany()
+    ↓
+Set selectedCompany = user's company
+    ↓
+Navigate to Dashboard
+    ↓
+fetchProjects(selectedCompany) loads only that company's projects
+    ↓
+Display projects in Dashboard
+
+=====================================
+IMPORTANT CONVENTIONS
+=====================================
+
+Company Identifiers:
+- GSK = 'gsk_core_tech'
+- Digitrix = 'digitrix_media'
+
+Database Tables:
+- GSK projects → gsk_projects table
+- Digitrix projects → digitrix_projects table
+
+User Metadata:
+- user.user_metadata.company = 'gsk_core_tech' or 'digitrix_media'
+- user.user_metadata.company_name = full company name
+
+State Flow:
+1. companySelector (landing page)
+2. login (with selectedCompany)
+3. dashboard (after authentication)
+4. newProject (when creating)
+
+All project operations require company parameter!
+
+=====================================
+COMMON OPERATIONS
+=====================================
+
+Create a Project:
+1. User clicks "Create New Project" on dashboard
+2. Navigated to NewProjectPage
+3. User fills form (all fields required)
+4. Click "Create Project" button
+5. handleCreateProject() calls createProject(data, selectedCompany)
+6. Project saved to gsk_projects OR digitrix_projects (based on selectedCompany)
+7. Auto-refresh fetches new projects
+8. Redirect to dashboard to show new project
+
+Fetch Projects:
+1. After successful login
+2. fetchProjects(selectedCompany) called
+3. getProjects(selectedCompany) routes to correct table
+4. Returns projects array
+5. Display in dashboard
+
+Switch Companies:
+1. User logs out via logout button
+2. handleLogout() resets all state
+3. Navigates back to companySelector
+4. User can select different company
+5. Go through login flow with new company
+
+=====================================
+DEBUGGING TIPS
+=====================================
+
+Check Company in Console:
+Open DevTools → Console
+Add to Login.jsx after signIn:
+console.log('User company:', result.data.user.user_metadata.company)
+
+Check Selected Company:
+In App.jsx after login:
+console.log('Selected Company:', selectedCompany)
+
+Check Projects Fetched:
+In Dashboard.jsx:
+console.log('Projects:', projects)
+
+Check Supabase Connection:
+In any function:
+console.log('Error:', error)
+Check Supabase Dashboard → Logs
+
+Check Environment Variables:
+In App.jsx or supabase.js:
+console.log('Supabase URL:', import.meta.env.VITE_SUPABASE_URL)
+Make sure they're not undefined
+
+=====================================
+KEYBOARD SHORTCUTS (Development)
+=====================================
+
+Vite Dev Server:
+- Press 'r' to reload
+- Press 'u' to show file tree
+- Press 'q' to quit
+
+Browser DevTools:
+- F12 or Cmd+Option+I → Open DevTools
+- Cmd+Shift+J → Open Console
+- Cmd+Option+U → View Page Source
+
+React DevTools:
+- Install React Developer Tools browser extension
+- In DevTools, tab "Components" to inspect React state
+
+=====================================
+COMMON ERRORS & FIXES
+=====================================
+
+Error: "Supabase URL is undefined"
+→ Check .env.local has VITE_SUPABASE_URL
+→ Restart dev server after changes
+→ Check syntax: VITE_SUPABASE_URL=https://...
+
+Error: "Cannot read property 'user' of null"
+→ User not authenticated yet
+→ Make sure login was successful
+→ Check console for auth errors
+
+Error: "Table 'gsk_projects' does not exist"
+→ Run SUPABASE_SETUP.sql in Supabase SQL Editor
+→ Verify tables exist in Table Editor
+
+Error: "This account is not registered for GSK"
+→ You're trying to log in with Digitrix account to GSK
+→ Create new account for GSK
+→ Or select correct company in CompanySelector
+
+Error: "No projects showing in dashboard"
+→ Check table exists in Supabase
+→ Check RLS policies allow SELECT
+→ Check projects were created in correct table
+→ Check selectedCompany is set correctly
+
+=====================================
+NEXT STEPS AFTER SETUP
+=====================================
+
+1. Add Company Logos
+   Place in public/:
+   - gsk-logo.jpeg (GSK logo)
+   - digitrix-logo.png (Digitrix logo)
+
+2. Customize Company Names
+   Edit CompanySelector.jsx if needed:
+   - Line 65: "GSK Core Tech LLP"
+   - Line 88: "Digitrix Media PVT LTD"
+
+3. Customize Dashboard
+   Edit Dashboard.jsx:
+   - Analytics card numbers
+   - Feature descriptions
+   - Colors and styling
+
+4. Add More Project Types
+   Edit NewProjectPage.jsx, projectTypes array:
+   - Add/remove project type options
+
+5. Deploy
+   $ npm run build
+   Deploy dist/ folder to hosting service
+
+=====================================

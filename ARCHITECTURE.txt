@@ -1,0 +1,354 @@
+=====================================
+MULTI-TENANT CRM ARCHITECTURE
+=====================================
+
+PROJECT OVERVIEW
+=====================================
+Production-grade CRM application for two companies:
+- GSK Core Tech LLP (company ID: gsk_core_tech)
+- Digitrix Media PVT LTD (company ID: digitrix_media)
+
+Key Features:
+✓ Separate authentication per company
+✓ Company-isolated database tables
+✓ Unified modern UI with dark theme
+✓ Real-time animations and transitions
+✓ Supabase backend integration
+✓ Mobile-responsive design
+
+=====================================
+MULTI-TENANT ARCHITECTURE DESIGN
+=====================================
+
+1. AUTHENTICATION TIER (supabaseAuth.js)
+   ├─ Company-specific sign-up functions
+   │  ├─ signUpGSK() - Registers user with GSK metadata
+   │  └─ signUpDigitrix() - Registers user with Digitrix metadata
+   │
+   ├─ Company-specific sign-in functions
+   │  ├─ signInGSK() - Authenticates and verifies GSK company
+   │  └─ signInDigitrix() - Authenticates and verifies Digitrix company
+   │
+   └─ Helper functions
+      ├─ getUserCompany() - Extracts company from user metadata
+      └─ getCompanyName() - Returns full company name
+
+2. DATABASE TIER (supabase.js)
+   ├─ Project CRUD functions (all company-aware)
+   │  ├─ createProject(data, company) - Routes to correct table
+   │  ├─ getProjects(company) - Retrieves company projects only
+   │  ├─ getProjectById(id, company) - Gets specific project
+   │  ├─ updateProject(id, data, company) - Updates company project
+   │  └─ deleteProject(id, company) - Deletes company project
+   │
+   └─ Table Routing Logic
+      ├─ company='gsk_core_tech' → gsk_projects table
+      └─ company='digitrix_media' → digitrix_projects table
+
+3. DATABASE SCHEMA (Supabase)
+   ├─ gsk_projects table
+   │  ├─ Columns: id, project_name, client_name, company_name,
+   │  │            contact, type[], quotation, description, deadline,
+   │  │            created_at, updated_at
+   │  └─ RLS Policies: SELECT, INSERT, UPDATE, DELETE for authenticated users
+   │
+   └─ digitrix_projects table
+      ├─ Columns: [identical to gsk_projects]
+      └─ RLS Policies: SELECT, INSERT, UPDATE, DELETE for authenticated users
+
+4. APPLICATION FLOW (App.jsx)
+
+   State Management:
+   ├─ currentPage: 'companySelector' | 'login' | 'dashboard' | 'newProject'
+   ├─ selectedCompany: 'gsk_core_tech' | 'digitrix_media' | null
+   ├─ isAuthenticated: boolean
+   ├─ user: user object with metadata.company
+   ├─ projects: array of company-specific projects
+   └─ loading: boolean
+
+   Navigation Flow:
+   1. App starts → companySelector page
+   2. User clicks company card → companySelector → login (with selectedCompany)
+   3. User enters credentials → Login.jsx calls company-specific auth
+   4. Auth succeeds → getUserCompany() extracts company → dashboard
+   5. Dashboard displays company-specific projects from Supabase
+   6. User creates project → NewProjectPage → saveToCompanyTable → refresh
+   7. User logs out → state reset → back to companySelector
+
+5. UI TIER (Components)
+
+   CompanySelector.jsx
+   ├─ Purpose: First page user sees
+   ├─ Props: onSelectGSK, onSelectDigitrix callbacks
+   ├─ Display: Two animated cards with company logos
+   └─ Action: Routes to Login with selectedCompany
+
+   Login.jsx
+   ├─ Purpose: Company-specific authentication
+   ├─ Props: onLoginSuccess, selectedCompany
+   ├─ Logic: Calls signInGSK() or signInDigitrix() based on selectedCompany
+   ├─ Validation: Verifies user.metadata.company matches selectedCompany
+   └─ Success: Passes user object with company metadata to App
+
+   Dashboard.jsx
+   ├─ Purpose: Main application screen
+   ├─ Props: user, projects (company-specific), onLogout, onCreateProject
+   ├─ Display:
+   │  ├─ Company logos and branding
+   │  ├─ Analytics cards (customers, deals, revenue, team)
+   │  ├─ Recent projects list (filtered by selectedCompany)
+   │  └─ Create Project button
+   └─ Data: Displays only projects from selectedCompany's table
+
+   NewProjectPage.jsx
+   ├─ Purpose: Full-page project creation form
+   ├─ Props: onSubmit, onBack
+   ├─ Form Fields:
+   │  ├─ Project Name (text)
+   │  ├─ Client Name (text)
+   │  ├─ Company Name (text)
+   │  ├─ Contact (phone)
+   │  ├─ Project Types (multi-select dropdown)
+   │  ├─ Quotation (decimal)
+   │  ├─ Description (textarea)
+   │  └─ Deadline (date)
+   ├─ Validation: All fields required, proper formatting
+   └─ Save: Calls createProject(data, selectedCompany)
+
+=====================================
+DATA FLOW DIAGRAM
+=====================================
+
+CompanySelector
+      ↓
+      ├─→ onSelectGSK() ─→ handleSelectCompany('gsk_core_tech')
+      │                             ↓
+      │                        setSelectedCompany('gsk_core_tech')
+      │                             ↓
+      │                        Login with selectedCompany='gsk_core_tech'
+      │
+      └─→ onSelectDigitrix() ─→ handleSelectCompany('digitrix_media')
+                                     ↓
+                                setSelectedCompany('digitrix_media')
+                                     ↓
+                                Login with selectedCompany='digitrix_media'
+
+After Login Success:
+      ↓
+      user = result.data.user (with metadata.company)
+      selectedCompany = getUserCompany(user)
+      isAuthenticated = true
+      ↓
+      → Dashboard loads
+      → fetchProjects(selectedCompany) called
+      → Projects fetched from company's table
+      → Display only company-specific projects
+
+Create Project Flow:
+      ↓
+      User fills form in NewProjectPage
+      ↓
+      onSubmit() → handleCreateProject(data)
+      ↓
+      createProject(data, selectedCompany) called
+      ↓
+      Routes to gsk_projects or digitrix_projects table
+      ↓
+      Insert succeeds → fetchProjects() refreshes list
+      ↓
+      Navigate back to dashboard
+      ↓
+      Dashboard displays new project
+
+Logout Flow:
+      ↓
+      signOut() called
+      ↓
+      handleLogout() resets all state:
+         - user = null
+         - selectedCompany = null
+         - isAuthenticated = false
+         - currentPage = 'companySelector'
+      ↓
+      Back to Company Selector
+
+=====================================
+SECURITY IMPLEMENTATION
+=====================================
+
+1. AUTHENTICATION SECURITY
+   ✓ Company-specific sign-in functions verify company metadata
+   ✓ Users cannot log in to wrong company's account
+   ✓ Session stores company in user metadata
+   ✓ Company ID extracted from session on every auth action
+
+2. DATABASE SECURITY
+   ✓ Row Level Security (RLS) enabled on both tables
+   ✓ Table names differ per company (gsk_projects vs digitrix_projects)
+   ✓ Application-level routing ensures correct table access
+   ✓ Company parameter required for all CRUD operations
+
+3. DATA ISOLATION
+   ✓ Each company's data in separate database table
+   ✓ User session contains company identifier
+   ✓ All queries filtered by company parameter
+   ✓ Projects from one company invisible to other company users
+
+4. ENVIRONMENT SECURITY
+   ✓ .env.local contains Supabase credentials
+   ✓ .env.local in .gitignore (not committed to version control)
+   ✓ Anon key used for client-side operations
+   ✓ Service role key for admin operations (server-side only)
+
+=====================================
+ERROR HANDLING & FALLBACKS
+=====================================
+
+Login Errors:
+- Invalid credentials → "Authentication failed. Please try again."
+- Wrong company → "This account is not registered for [Company]"
+- Network error → Connection error message from Supabase
+
+Project Operations:
+- Supabase unavailable → Fallback to local state management
+- Create fails → Error logged, local project added
+- Fetch fails → Empty projects array shown
+- Update/Delete fails → Error displayed to user
+
+State Recovery:
+- On logout → Complete state reset
+- On refresh → ReloadApp, may need to re-authenticate
+- On navigation error → Stay on current page
+
+=====================================
+PERFORMANCE OPTIMIZATIONS
+=====================================
+
+1. DATABASE INDEXES
+   ✓ created_at index for fast sorting
+   ✓ client_name index for filtering
+   ✓ deadline index for date queries
+
+2. COMPONENT RENDERING
+   ✓ Framer Motion for GPU-accelerated animations
+   ✓ Lazy loading of components
+   ✓ Conditional rendering based on state
+
+3. CACHING
+   ✓ Projects fetched once on authentication
+   ✓ Local state caching before Supabase call
+   ✓ Refresh only when necessary
+
+4. NETWORK
+   ✓ Async/await for non-blocking operations
+   ✓ Error handling prevents hanging requests
+   ✓ Loading states for user feedback
+
+=====================================
+TESTING CHECKLIST
+=====================================
+
+Before Deployment:
+□ CompanySelector displays both companies correctly
+□ GSK login works with GSK account
+□ Digitrix login works with Digitrix account
+□ Cross-company login prevention works
+□ Create project saves to correct company table
+□ Projects from GSK don't appear in Digitrix dashboard
+□ Projects from Digitrix don't appear in GSK dashboard
+□ Logout clears session and returns to selector
+□ Company logos display correctly
+□ Form validation works (required fields)
+□ Multi-select dropdown works for project types
+□ Deadline date picker works
+□ Responsive design works on mobile
+□ Animations perform smoothly
+□ Error messages display clearly
+□ Loading states visible during operations
+□ Supabase connection errors handled gracefully
+
+=====================================
+DEPLOYMENT CHECKLIST
+=====================================
+
+Before Production:
+□ Database tables created in Supabase (gsk_projects, digitrix_projects)
+□ RLS policies enabled and tested
+□ .env.local values updated for production
+□ Production Supabase project URL and keys configured
+□ Email verification enabled for sign-up
+□ Daily database backups configured
+□ SMTP settings for password reset emails
+□ SSL certificates configured
+□ CDN enabled for static assets
+□ Performance monitoring configured
+□ Error tracking configured (Sentry, etc.)
+□ Rate limiting configured for auth endpoints
+□ CORS properly configured
+
+After Deployment:
+□ Test full application flow in production
+□ Monitor error logs
+□ Monitor performance metrics
+□ Test password reset flow
+□ Test email notifications
+□ Verify data isolation works
+□ Check backup restoration process
+
+=====================================
+FILE SUMMARY
+=====================================
+
+Core Files:
+✓ App.jsx (105 lines) - Main app with routing and state
+✓ CompanySelector.jsx (108 lines) - Company selection landing
+✓ Login.jsx (200+ lines) - Company-specific authentication
+✓ Dashboard.jsx (200+ lines) - Main interface
+✓ NewProjectPage.jsx (200+ lines) - Project creation form
+
+Library Files:
+✓ supabaseAuth.js (153 lines) - Company-specific auth functions
+✓ supabase.js (223 lines) - Company-aware CRUD operations
+
+Configuration:
+✓ .env.local (2 lines) - Supabase credentials
+✓ SUPABASE_SETUP.sql - Database creation script
+✓ SETUP_GUIDE.txt - Setup instructions
+✓ ARCHITECTURE.txt - This file
+
+Styling:
+✓ App.css
+✓ CompanySelector.css
+✓ Login.css
+✓ Dashboard.css
+✓ NewProjectPage.css
+
+=====================================
+FUTURE ENHANCEMENTS
+=====================================
+
+Phase 2:
+□ Project status tracking (Active, Completed, On Hold)
+□ Team member assignment per project
+□ Project timeline/milestone tracking
+□ File attachments and document management
+□ Email notifications for project updates
+□ Project analytics and reporting
+
+Phase 3:
+□ Real-time collaboration features
+□ Activity log and audit trail
+□ Advanced search and filtering
+□ Custom project templates
+□ Budget tracking and invoicing
+□ Client portal for project updates
+
+Phase 4:
+□ Mobile app (React Native)
+□ AI-powered project recommendations
+□ Integration with Slack/Teams
+□ Calendar sync
+□ Time tracking per project
+□ Resource planning and allocation
+
+=====================================

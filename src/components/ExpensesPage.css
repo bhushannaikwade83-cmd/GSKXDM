@@ -1,0 +1,311 @@
+/* ============================================
+   PROJECT EXPENSES PAGE
+   ============================================ */
+
+.expenses-page {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0F1419 0%, #1A2635 50%, #0F2540 100%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.expenses-header {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8555 50%, #FFD700 100%);
+  color: white;
+  padding: 30px 40px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.expenses-header .back-button {
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+.expenses-header .back-button:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.expenses-header h1 {
+  font-size: 32px;
+  font-weight: 900;
+  margin: 0 0 5px 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.expenses-header .company-label {
+  font-size: 14px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.expenses-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 35px 30px 60px;
+}
+
+.expenses-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.total-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.total-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.total-value {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.total-value.revenue { color: #06FFA5; }
+.total-value.received { color: #3A86FF; }
+.total-value.expense { color: #FF6B6B; }
+.total-value.pending { color: #FFA500; }
+
+.project-expense-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.project-expense-row {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+
+.row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.row-info h3 {
+  color: white;
+  margin: 0 0 4px 0;
+  font-size: 16px;
+}
+
+.row-revenue {
+  color: #06FFA5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.row-status {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill.received {
+  background: rgba(6, 255, 165, 0.15);
+  color: #06FFA5;
+}
+
+.status-pill.pending {
+  background: rgba(255, 165, 0, 0.15);
+  color: #FFA500;
+}
+
+.status-pill.expense {
+  background: rgba(255, 107, 107, 0.15);
+  color: #FF6B6B;
+}
+
+.status-pill.pending-amount {
+  background: rgba(255, 165, 0, 0.15);
+  color: #FFA500;
+}
+
+.status-pill.balance {
+  background: rgba(58, 134, 255, 0.15);
+  color: #3A86FF;
+}
+
+.live-calc-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.live-calc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.live-calc-item span {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.live-calc-item strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.live-calc-item.pending strong { color: #FFA500; }
+.live-calc-item.balance strong { color: #3A86FF; }
+
+.add-edit-btn {
+  background: linear-gradient(135deg, #FF6B35, #FFD700);
+  border: none;
+  color: #1a1a1a;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.row-form {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.payment-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.payment-toggle-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #06FFA5;
+  cursor: pointer;
+}
+
+.row-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.row-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row-form label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.row-form input,
+.row-form textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+  font-size: 14px;
+}
+
+.row-form input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.row-form-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #06FFA5, #3A86FF);
+  border: none;
+  color: #06131a;
+  font-weight: 800;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.row-form .cancel-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .expenses-totals {
+    grid-template-columns: 1fr;
+  }
+  .row-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .row-form-fields {
+    grid-template-columns: 1fr;
+  }
+  .live-calc-summary {
+    grid-template-columns: 1fr;
+  }
+}

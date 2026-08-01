@@ -1,0 +1,330 @@
+=====================================
+SUPABASE AUTHENTICATION FLOW
+GSK Core Tech & Digitrix Media
+=====================================
+
+OVERVIEW
+========
+Login page now supports both Sign In and Sign Up with full Supabase authentication.
+Each company has separate auth functions that store company metadata.
+
+=====================================
+SIGN UP FLOW (CREATE NEW ACCOUNT)
+=====================================
+
+GSK Core Tech Sign Up:
+1. User clicks "GSK Core Tech LLP" on CompanySelector
+2. Navigates to Login page
+3. Enters email and password
+4. Clicks "Sign Up" toggle to show signup mode
+5. Clicks "Create Account" button
+6. Calls signUpGSK(email, password):
+   - Sends to Supabase: supabase.auth.signUp()
+   - Includes options.data:
+     {
+       company: 'gsk_core_tech',
+       company_name: 'GSK Core Tech LLP'
+     }
+   - Stores company metadata in user object
+7. Supabase creates new user with metadata
+8. Returns user object with user_metadata.company = 'gsk_core_tech'
+9. storeGSKSession() stores session + UUID in localStorage
+10. Navigates to Dashboard
+11. Dashboard displays "GSK Core Tech LLP" with Session UUID
+
+Digitrix Media Sign Up:
+1. User clicks "Digitrix Media PVT LTD" on CompanySelector
+2. Navigates to Login page (with Digitrix gold branding)
+3. Enters email and password
+4. Clicks "Sign Up" toggle to show signup mode
+5. Clicks "Create Account" button
+6. Calls signUpDigitrix(email, password):
+   - Sends to Supabase: supabase.auth.signUp()
+   - Includes options.data:
+     {
+       company: 'digitrix_media',
+       company_name: 'Digitrix Media PVT LTD'
+     }
+   - Stores company metadata in user object
+7. Supabase creates new user with metadata
+8. Returns user object with user_metadata.company = 'digitrix_media'
+9. storeDigitrixSession() stores session + UUID in localStorage
+10. Navigates to Dashboard
+11. Dashboard displays "Digitrix Media PVT LTD" with Session UUID
+
+=====================================
+SIGN IN FLOW (EXISTING ACCOUNT)
+=====================================
+
+GSK Core Tech Sign In:
+1. User clicks "GSK Core Tech LLP" on CompanySelector
+2. Navigates to Login page
+3. Enters email and password
+4. Remains in "Sign In" mode (default)
+5. Clicks "Access Dashboard" button
+6. Calls signInGSK(email, password):
+   - Sends to Supabase: supabase.auth.signInWithPassword()
+   - Retrieves user from database
+   - Checks user.user_metadata.company
+   - If account NOT registered for GSK → Throws error
+   - If account IS registered for GSK → Proceeds
+7. storeGSKSession() stores session + UUID in localStorage
+8. Navigates to Dashboard
+9. Dashboard displays "GSK Core Tech LLP" with Session UUID
+
+Digitrix Media Sign In:
+1. User clicks "Digitrix Media PVT LTD" on CompanySelector
+2. Navigates to Login page (Digitrix branding)
+3. Enters email and password
+4. Remains in "Sign In" mode (default)
+5. Clicks "Access Dashboard" button
+6. Calls signInDigitrix(email, password):
+   - Sends to Supabase: supabase.auth.signInWithPassword()
+   - Retrieves user from database
+   - Checks user.user_metadata.company
+   - If account NOT registered for Digitrix → Throws error
+   - If account IS registered for Digitrix → Proceeds
+7. storeDigitrixSession() stores session + UUID in localStorage
+8. Navigates to Dashboard
+9. Dashboard displays "Digitrix Media PVT LTD" with Session UUID
+
+=====================================
+ERROR SCENARIOS & HANDLING
+=====================================
+
+Scenario 1: Sign In with Non-Existent Account
+User: tries@email.com
+Company: GSK
+Action: Click "Access Dashboard"
+Error: Account not found in Supabase
+Response: "Error: Invalid login credentials"
+Fix: Use Sign Up to create account
+
+Scenario 2: Sign Up with Existing Email
+User: existing@email.com
+Company: Digitrix
+Action: Click "Create Account"
+Error: Email already registered (to another company)
+Response: "Error: User already exists"
+Fix: Use Sign In instead, or use different email
+
+Scenario 3: Cross-Company Account Mismatch
+User: john@gsk.com (registered as GSK)
+Company: Digitrix
+Action: Try to Sign In to Digitrix
+Error: Account has company='gsk_core_tech', not 'digitrix_media'
+Response: "This account is not registered for Digitrix Media"
+Fix: Select correct company (GSK) or create new Digitrix account
+
+Scenario 4: Supabase Connection Error
+Action: Attempt to sign in/up
+Network: Supabase unreachable
+Response: Network error logged to console
+Dashboard: Cannot create projects (offline mode)
+Fix: Check network connection, verify Supabase status
+
+=====================================
+AUTHENTICATION FUNCTIONS
+=====================================
+
+1. signUpGSK(email, password)
+   Purpose: Create new GSK account with company metadata
+   Input: email (string), password (string)
+   Supabase Call: auth.signUp({ email, password, options.data })
+   Returns: { data, error }
+   Console Logs:
+     - 📝 GSK SignUp Attempt: [email]
+     - Supabase SignUp Response: { data, error }
+     - ✅ GSK Account Created (on success)
+     - ❌ GSK SignUp Error: [error] (on failure)
+
+2. signUpDigitrix(email, password)
+   Purpose: Create new Digitrix account with company metadata
+   Input: email (string), password (string)
+   Supabase Call: auth.signUp({ email, password, options.data })
+   Returns: { data, error }
+   Console Logs:
+     - 📝 Digitrix SignUp Attempt: [email]
+     - Supabase SignUp Response: { data, error }
+     - ✅ Digitrix Account Created (on success)
+     - ❌ Digitrix SignUp Error: [error] (on failure)
+
+3. signInGSK(email, password)
+   Purpose: Authenticate user for GSK company
+   Input: email (string), password (string)
+   Supabase Call: auth.signInWithPassword({ email, password })
+   Verification: Checks user.user_metadata.company
+   Returns: { data, error }
+   Console Logs:
+     - 🔐 GSK SignIn Attempt: [email]
+     - Supabase Response: { data, error }
+     - User Metadata: [metadata]
+     - ✅ GSK Session Created (on success)
+     - ❌ GSK SignIn Error: [error] (on failure)
+
+4. signInDigitrix(email, password)
+   Purpose: Authenticate user for Digitrix company
+   Input: email (string), password (string)
+   Supabase Call: auth.signInWithPassword({ email, password })
+   Verification: Checks user.user_metadata.company
+   Returns: { data, error }
+   Console Logs:
+     - 🔐 Digitrix SignIn Attempt: [email]
+     - Supabase Response: { data, error }
+     - User Metadata: [metadata]
+     - ✅ Digitrix Session Created (on success)
+     - ❌ Digitrix SignIn Error: [error] (on failure)
+
+5. storeGSKSession(userId, accessToken, email)
+   Purpose: Store GSK session with UUID in localStorage
+   Storage: localStorage.setItem('gsk_session', JSON.stringify(sessionData))
+   Data Stored:
+     {
+       userId, accessToken, email,
+       company: 'gsk_core_tech',
+       company_name: 'GSK Core Tech LLP',
+       timestamp, sessionId (UUID)
+     }
+
+6. getGSKSession()
+   Purpose: Retrieve GSK session from localStorage
+   Returns: Session object or null
+
+7. clearGSKSession()
+   Purpose: Clear GSK session from localStorage
+   Called on: User logout
+
+8. storeDigitrixSession(userId, accessToken, email)
+   Purpose: Store Digitrix session with UUID in localStorage
+   Storage: localStorage.setItem('digitrix_session', JSON.stringify(sessionData))
+   Data Stored:
+     {
+       userId, accessToken, email,
+       company: 'digitrix_media',
+       company_name: 'Digitrix Media PVT LTD',
+       timestamp, sessionId (UUID)
+     }
+
+9. getDigitrixSession()
+   Purpose: Retrieve Digitrix session from localStorage
+   Returns: Session object or null
+
+10. clearDigitrixSession()
+    Purpose: Clear Digitrix session from localStorage
+    Called on: User logout
+
+=====================================
+LOGIN PAGE UI FLOW
+=====================================
+
+Initial State: Sign In Mode
+┌──────────────────────────────────┐
+│  [Company Logo]                  │
+│  Company Name                    │
+│                                  │
+│  Company Specific Login Title    │
+│  Company Tagline                 │
+│                                  │
+│  [Email Input]                   │
+│  [Password Input]                │
+│                                  │
+│  [Access Dashboard Button]       │
+│                                  │
+│  Already have an account?        │
+│  Don't have an account? Sign Up  │
+│                                  │
+│  Supabase powered authentication │
+└──────────────────────────────────┘
+
+After Clicking "Sign Up" Toggle: Sign Up Mode
+┌──────────────────────────────────┐
+│  [Company Logo]                  │
+│  Company Name                    │
+│                                  │
+│  Company Specific Login Title    │
+│  Company Tagline                 │
+│                                  │
+│  [Email Input]                   │
+│  [Password Input]                │
+│                                  │
+│  [Create Account Button]         │
+│                                  │
+│  Have an account?                │
+│  Already have an account? Sign In│
+│                                  │
+│  Create new account with metadata│
+└──────────────────────────────────┘
+
+=====================================
+CONSOLE DEBUGGING
+=====================================
+
+Check Sign Up/Sign In Logs:
+1. Open DevTools → Console
+2. Perform Sign Up or Sign In
+3. Look for console messages:
+   - 📝 SignUp Attempt: [email]
+   - 🔐 SignIn Attempt: [email]
+   - Supabase Response: { data, error }
+   - ✅ Session Created
+   - ❌ Error occurred
+
+Check Stored Session:
+localStorage.getItem('gsk_session')
+→ Returns JSON string or null
+
+localStorage.getItem('digitrix_session')
+→ Returns JSON string or null
+
+Parse Session:
+JSON.parse(localStorage.getItem('gsk_session'))
+→ Returns session object with all data
+
+Access Session UUID:
+JSON.parse(localStorage.getItem('gsk_session')).sessionId
+→ Returns UUID string
+
+Check User Metadata (after auth):
+In browser console:
+supabase.auth.getUser().then(({ data }) => console.log(data.user.user_metadata))
+
+=====================================
+TESTING WORKFLOW
+=====================================
+
+Test GSK Sign Up:
+1. npm run dev
+2. Click "GSK Core Tech LLP"
+3. Click "Sign Up" toggle
+4. Enter new email: test-gsk@example.com
+5. Enter password: TestPassword123!
+6. Click "Create Account"
+7. Observe console logs for signup flow
+8. Should navigate to Dashboard with GSK name
+
+Test Digitrix Sign Up:
+1. On CompanySelector, click "Digitrix Media PVT LTD"
+2. Click "Sign Up" toggle
+3. Enter new email: test-digitrix@example.com
+4. Enter password: TestPassword123!
+5. Click "Create Account"
+6. Observe console logs for signup flow
+7. Should navigate to Dashboard with Digitrix name
+
+Test GSK Sign In (after Sign Up):
+1. Logout from GSK dashboard
+2. Click "GSK Core Tech LLP" on CompanySelector
+3. Remain in "Sign In" mode (default)
+4. Enter same email: test-gsk@example.com
+5. Enter same password: TestPassword123!
+6. Click "Access Dashboard"
+7. Should authenticate and show GSK dashboard
+
+Test Cross-Company Error:
+1. Sign up for GSK with: gsk-user@example.com
+2. Logout
+3. Click "Digitrix Media PVT LTD"
+4. Try to Sign In with: gsk-user@example.com
+5. Should error: "This account is not registered for Digitrix Media"
+
+=====================================

@@ -1,0 +1,245 @@
+=====================================
+UUID SESSION AUTHENTICATION
+GSK Core Tech & Digitrix Media
+=====================================
+
+OVERVIEW
+========
+Each company login now generates and stores a unique UUID for the session.
+This UUID is tracked for security and authentication purposes.
+
+=====================================
+GSK CORE TECH LOGIN
+=====================================
+
+Flow:
+1. User selects GSK on CompanySelector
+2. Navigates to Login page (company-specific)
+3. Enters email and password
+4. signInGSK() authenticates with Supabase
+5. storeGSKSession() generates UUID and stores in localStorage
+   - localStorage key: 'gsk_session'
+   - Contains: userId, accessToken, email, company, sessionId (UUID)
+   - Timestamp recorded
+
+6. Dashboard displays:
+   - Company name: "GSK Core Tech LLP"
+   - Session UUID (first 8 characters): "🔐 xxxxxxxx"
+   - Full UUID available on hover: Shows complete 36-character UUID
+
+Example GSK Session Object:
+{
+  "userId": "auth_uuid_from_supabase",
+  "accessToken": "eyJhbGci...",
+  "email": "user@gsk.com",
+  "company": "gsk_core_tech",
+  "company_name": "GSK Core Tech LLP",
+  "timestamp": "2026-07-07T10:30:45.123Z",
+  "sessionId": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+=====================================
+DIGITRIX MEDIA LOGIN
+=====================================
+
+Flow:
+1. User selects Digitrix on CompanySelector
+2. Navigates to Login page (company-specific with gold branding)
+3. Enters email and password
+4. signInDigitrix() authenticates with Supabase
+5. storeDigitrixSession() generates UUID and stores in localStorage
+   - localStorage key: 'digitrix_session'
+   - Contains: userId, accessToken, email, company, sessionId (UUID)
+   - Timestamp recorded
+
+6. Dashboard displays:
+   - Company name: "Digitrix Media PVT LTD"
+   - Session UUID (first 8 characters): "🔐 yyyyyyyy"
+   - Full UUID available on hover: Shows complete 36-character UUID
+
+Example Digitrix Session Object:
+{
+  "userId": "auth_uuid_from_supabase",
+  "accessToken": "eyJhbGci...",
+  "email": "user@digitrix.com",
+  "company": "digitrix_media",
+  "company_name": "Digitrix Media PVT LTD",
+  "timestamp": "2026-07-07T10:35:20.456Z",
+  "sessionId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+}
+
+=====================================
+UUID FUNCTIONS (supabaseAuth.js)
+=====================================
+
+1. generateUUID()
+   Purpose: Creates random UUID v4
+   Returns: String like "550e8400-e29b-41d4-a716-446655440000"
+   Used by: storeGSKSession(), storeDigitrixSession()
+
+2. storeGSKSession(userId, accessToken, email)
+   Purpose: Store GSK session with UUID in localStorage
+   Storage Key: 'gsk_session'
+   Returns: Session object with generated UUID
+
+3. getGSKSession()
+   Purpose: Retrieve stored GSK session from localStorage
+   Returns: Session object or null if not found
+
+4. clearGSKSession()
+   Purpose: Clear GSK session from localStorage
+   Called on: User logout
+
+5. storeDigitrixSession(userId, accessToken, email)
+   Purpose: Store Digitrix session with UUID in localStorage
+   Storage Key: 'digitrix_session'
+   Returns: Session object with generated UUID
+
+6. getDigitrixSession()
+   Purpose: Retrieve stored Digitrix session from localStorage
+   Returns: Session object or null if not found
+
+7. clearDigitrixSession()
+   Purpose: Clear Digitrix session from localStorage
+   Called on: User logout
+
+8. verifyDigitrixAuth()
+   Purpose: Verify Digitrix authentication is valid
+   Checks: Session exists, user ID matches, company metadata correct
+   Returns: {authenticated, session, user, error}
+
+9. getDigitrixUserSession()
+   Purpose: Get current Digitrix user session from Supabase
+   Returns: {user, session, digitrixSession, error}
+
+=====================================
+DASHBOARD DISPLAY
+=====================================
+
+Header Section:
+┌─────────────────────────────────────────────────────┐
+│  [GSK Logo] ×  [Digitrix Logo]  │                   │
+│                      Company Name            │ Email │
+│                   Sess: xxxxxxxx... │ 🔐 xxxxxxxx  │
+│                                     │ [Logout] Btn │
+└─────────────────────────────────────────────────────┘
+
+Company Name: Dynamically set based on selectedCompany
+- GSK: "GSK Core Tech LLP"
+- Digitrix: "Digitrix Media PVT LTD"
+
+Session Display:
+- In company-info: Shows first 12 chars: "Sess: xxxxxxxx..."
+- In user-section: Shows green badge: "🔐 xxxxxxxx" (first 8 chars)
+- Hover over UUID badge: Shows full 36-character UUID as tooltip
+
+=====================================
+LOGOUT PROCESS
+=====================================
+
+1. User clicks "Logout" button
+2. handleLogout() called
+3. signOut(selectedCompany) executed
+   - Calls Supabase auth.signOut()
+   - Clears company-specific localStorage
+   - If GSK: clearGSKSession()
+   - If Digitrix: clearDigitrixSession()
+   - If both: Clears both sessions
+
+4. App state reset:
+   - user = null
+   - selectedCompany = null
+   - isAuthenticated = false
+   - currentPage = 'companySelector'
+
+5. UI returns to CompanySelector page
+6. Both sessions cleared from localStorage
+
+=====================================
+ACCESSING SESSION DATA IN CODE
+=====================================
+
+In Components:
+- Import: getGSKSession, getDigitrixSession from supabaseAuth.js
+- Usage: const session = getGSKSession()
+- Access UUID: session?.sessionId
+- Access User: session?.userId
+- Access Token: session?.accessToken
+
+In Console (for debugging):
+1. Open DevTools → Console
+2. Check GSK session:
+   localStorage.getItem('gsk_session') → returns JSON string
+   JSON.parse(localStorage.getItem('gsk_session')) → returns object
+
+3. Check Digitrix session:
+   localStorage.getItem('digitrix_session') → returns JSON string
+   JSON.parse(localStorage.getItem('digitrix_session')) → returns object
+
+4. Get UUID:
+   JSON.parse(localStorage.getItem('gsk_session')).sessionId
+
+=====================================
+SECURITY NOTES
+=====================================
+
+✓ UUID generated per session (not per user)
+✓ Each login creates new UUID
+✓ UUIDs stored in browser localStorage (not secure for sensitive data)
+✓ Access tokens also stored (needed for API calls)
+✓ Clear on logout
+✓ Company metadata verified on login
+✓ Cannot switch companies without logging out
+
+For Production:
+⚠ Move sensitive data to secure cookies (HttpOnly, Secure flags)
+⚠ Use session tokens instead of access tokens in localStorage
+⚠ Implement token refresh mechanism
+⚠ Add session timeout
+⚠ Implement server-side session validation
+⚠ Use CSRF protection
+
+=====================================
+TESTING WORKFLOW
+=====================================
+
+Test GSK Login:
+1. npm run dev
+2. Click "GSK Core Tech LLP" card
+3. Create new GSK account or use existing
+4. Login → See GSK dashboard
+5. Observe UUID in green badge "🔐 xxxxxxxx"
+6. Hover over UUID to see full ID
+7. Check console:
+   JSON.parse(localStorage.getItem('gsk_session'))
+   Should show sessionId with UUID
+8. Logout → Returns to CompanySelector
+
+Test Digitrix Login:
+1. On CompanySelector, click "Digitrix Media PVT LTD"
+2. Create new Digitrix account or use existing
+3. Login → See Digitrix dashboard (with gold branding)
+4. Observe UUID in green badge "🔐 yyyyyyyy" (different from GSK)
+5. Check console:
+   JSON.parse(localStorage.getItem('digitrix_session'))
+   Should show different sessionId
+6. Verify GSK session is still available:
+   JSON.parse(localStorage.getItem('gsk_session'))
+   Should still exist (not cleared)
+
+Test Session Isolation:
+1. Login to GSK → See GSK UUID
+2. Logout → Returns to CompanySelector
+3. Login to Digitrix → See Digitrix UUID (different)
+4. Check both exist in localStorage:
+   Both gsk_session and digitrix_session keys present
+
+Test Logout Clears Sessions:
+1. Login to any company
+2. Click Logout
+3. Check localStorage → Both sessions cleared
+4. Attempt to access session:
+   getGSKSession() returns null
+   getDigitrixSession() returns null
+
+=====================================

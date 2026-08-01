@@ -1,0 +1,93 @@
+=====================================
+ARRAY TYPE ERROR FIX
+=====================================
+
+ERROR MESSAGE:
+"malformed array literal: "Website""
+
+CAUSE:
+The 'type' column in Supabase is defined as TEXT[] (array type)
+But the code was sending it as a string: "Website, Mobile App"
+Supabase tried to parse it as an array and failed
+
+=====================================
+SOLUTION IMPLEMENTED
+=====================================
+
+Updated createProject() in supabase.js:
+
+OLD (WRONG):
+type: projectData.type  // Sends: "Website, Mobile App" (string)
+
+NEW (CORRECT):
+// Convert string "Website, Mobile App" → ["Website", "Mobile App"] (array)
+const typeArray = projectData.type
+  .split(',')
+  .map(t => t.trim())
+  .filter(t => t.length > 0)
+
+type: typeArray  // Sends: ["Website", "Mobile App"] (array)
+
+DATA FLOW:
+1. Form selects: ["Website", "Mobile App"]
+2. handleSubmit joins: "Website, Mobile App"
+3. onSubmit receives: { type: "Website, Mobile App" }
+4. createProject converts: ["Website", "Mobile App"]
+5. Supabase receives: { type: ["Website", "Mobile App"] } ✅
+6. Database stores as array: ["Website", "Mobile App"]
+
+=====================================
+WHAT CHANGED
+=====================================
+
+File: src/lib/supabase.js
+Function: createProject()
+
+Added:
+- Split type string by comma
+- Trim whitespace from each element
+- Filter empty strings
+- Send as array to Supabase
+
+Console logs now show:
+Type Array: ["Website", "Mobile App"]
+Object to Insert: { type: ["Website", "Mobile App"], ... }
+
+=====================================
+HOW TO TEST
+=====================================
+
+1. Restart dev server: npm run dev
+2. Login to company
+3. Click "Create New Project"
+4. Fill form:
+   - Project Name: Test Project
+   - Client Name: Test Client
+   - Contact: 1234567890
+   - Project Types: Select "Website" + "Mobile App" (multiple)
+   - Quotation: 50000
+   - Deadline: Pick date
+5. Click "Create Project"
+6. Check Console for logs:
+   - Should see: Type Array: ["Website", "Mobile App"]
+   - Should see: ✅ Project Created Successfully
+   - NO MORE: ❌ malformed array literal error
+7. Project appears in dashboard
+8. Go to Supabase SQL Editor
+9. Run: SELECT * FROM gsk_projects;
+10. Project should be there with type array! ✅
+
+=====================================
+VERIFY IN SUPABASE
+=====================================
+
+Query to check type column:
+SELECT project_name, type FROM gsk_projects;
+
+Should see:
+project_name     | type
+Test Project     | {Website,"Mobile App"}
+
+The curly braces { } indicate array format in Postgres
+
+=====================================

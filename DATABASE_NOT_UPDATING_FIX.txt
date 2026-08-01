@@ -1,0 +1,176 @@
+=====================================
+DATABASE NOT UPDATING - SOLUTION
+=====================================
+
+PROBLEM: Projects are not saving to Supabase database
+
+ROOT CAUSE: Database tables (gsk_projects, digitrix_projects)
+were NEVER CREATED in Supabase!
+
+=====================================
+HOW TO FIX (3 STEPS)
+=====================================
+
+STEP 1: VERIFY TABLES DON'T EXIST
+=====================================
+
+Go to Supabase Dashboard:
+1. Open https://supabase.com
+2. Select your project "DIGITRIX MEDIA FREE"
+3. Left sidebar → "SQL Editor"
+4. Run this query:
+
+   SELECT table_name FROM information_schema.tables
+   WHERE table_schema = 'public'
+
+If you see:
+- auth_users, other system tables
+- BUT NO gsk_projects or digitrix_projects
+
+Then tables are NOT created → Continue to Step 2
+
+STEP 2: CREATE THE TABLES
+=====================================
+
+In Supabase SQL Editor:
+
+1. Click "New Query"
+2. Copy ENTIRE content from: SUPABASE_SETUP.sql
+3. Paste into SQL Editor
+4. Click "RUN" button (green)
+5. Wait for execution to complete
+6. Should see: "Query executed successfully"
+
+Alternatively, copy-paste this simplified version:
+
+-- Create GSK table
+CREATE TABLE public.gsk_projects (
+  id BIGSERIAL PRIMARY KEY,
+  project_name VARCHAR(255) NOT NULL,
+  client_name VARCHAR(255) NOT NULL,
+  company_name VARCHAR(255) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  type TEXT NOT NULL,
+  quotation DECIMAL(12, 2) NOT NULL,
+  description TEXT,
+  deadline DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create Digitrix table
+CREATE TABLE public.digitrix_projects (
+  id BIGSERIAL PRIMARY KEY,
+  project_name VARCHAR(255) NOT NULL,
+  client_name VARCHAR(255) NOT NULL,
+  company_name VARCHAR(255) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  type TEXT NOT NULL,
+  quotation DECIMAL(12, 2) NOT NULL,
+  description TEXT,
+  deadline DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Enable RLS
+ALTER TABLE public.gsk_projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.digitrix_projects ENABLE ROW LEVEL SECURITY;
+
+-- Add RLS policies (allow all for now)
+CREATE POLICY "public_insert_gsk" ON public.gsk_projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "public_read_gsk" ON public.gsk_projects FOR SELECT USING (true);
+CREATE POLICY "public_insert_digitrix" ON public.digitrix_projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "public_read_digitrix" ON public.digitrix_projects FOR SELECT USING (true);
+
+-- Grant permissions
+GRANT ALL ON public.gsk_projects TO anon, authenticated;
+GRANT ALL ON public.digitrix_projects TO anon, authenticated;
+
+STEP 3: VERIFY TABLES CREATED
+=====================================
+
+In Supabase SQL Editor, run:
+
+SELECT * FROM information_schema.tables
+WHERE table_name IN ('gsk_projects', 'digitrix_projects');
+
+Should return 2 rows showing both tables created.
+
+Then test insert:
+
+INSERT INTO gsk_projects
+(project_name, client_name, company_name, contact, type, quotation, description, deadline)
+VALUES
+('Test', 'Test Client', 'GSK', '1234567890', 'Website', 5000, 'test', '2026-07-15');
+
+Should return: 1 row inserted
+
+Query to verify:
+
+SELECT * FROM gsk_projects;
+
+Should show your inserted row.
+
+=====================================
+AFTER TABLES ARE CREATED
+=====================================
+
+1. Restart dev server: npm run dev
+2. Go to localhost:5173
+3. Login to company
+4. Create New Project
+5. Watch Console for logs
+6. Project should appear in dashboard
+7. Go to Supabase SQL Editor
+8. Run: SELECT * FROM gsk_projects; or SELECT * FROM digitrix_projects;
+9. Project should be visible in database ✅
+
+=====================================
+WHAT IF STILL NOT WORKING?
+=====================================
+
+Check 1: RLS Policies Blocking
+Go to Supabase → Authentication → Policies
+Check if INSERT policies exist for both tables
+If policies say "(no policies)" → Need to add policies
+
+Add this policy if missing:
+
+CREATE POLICY "allow_insert" ON public.gsk_projects
+FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "allow_insert" ON public.digitrix_projects
+FOR INSERT WITH CHECK (true);
+
+Check 2: Column Names Mismatch
+Code sends: project_name, client_name, type, quotation, deadline, etc.
+Database must have EXACT same column names (case sensitive)
+
+Check 3: Quotation Data Type
+Code sends: quotation as number (50000)
+Database column must be: DECIMAL(12, 2) or NUMERIC or FLOAT
+NOT TEXT or VARCHAR
+
+Check 4: Type Column
+Code sends: type as string like "Website, Mobile App"
+Database column must be: TEXT or VARCHAR
+NOT TEXT[] (array) - arrays cause errors with string data
+
+=====================================
+QUICK CHECKLIST
+=====================================
+
+□ Supabase tables created (gsk_projects, digitrix_projects)
+□ Tables have correct columns (project_name, client_name, etc.)
+□ RLS enabled on both tables
+□ RLS INSERT policies created (FOR INSERT WITH CHECK true)
+□ Permissions granted to anon and authenticated
+□ Dev server restarted after table creation
+□ User is logged in when creating project
+□ Console shows 📝 Creating Project log
+□ Console shows ✅ Project Created Successfully OR ❌ Error
+□ Dashboard shows project in Recent Projects list
+□ Supabase SQL query returns project data
+
+=====================================

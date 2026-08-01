@@ -1,0 +1,176 @@
+=====================================
+SESSION PERSISTENCE FIX
+=====================================
+
+PROBLEM:
+After clicking refresh (F5/Cmd+R) on the browser, user was logged out
+and returned to Company Selector page.
+
+SOLUTION:
+Implemented automatic session restoration on page load using localStorage.
+
+=====================================
+HOW IT WORKS NOW
+=====================================
+
+On App Load (Page Refresh):
+1. App checks localStorage for saved sessions
+   - Looks for 'gsk_session' (GSK user)
+   - Looks for 'digitrix_session' (Digitrix user)
+
+2. If session found:
+   - Restores user data
+   - Restores company ID
+   - Restores current page from sessionStorage
+   - Shows "Restoring Session..." loading screen
+   - User stays authenticated
+
+3. If no session found:
+   - Shows Company Selector
+   - User must log in again
+
+Page Navigation:
+1. When user clicks "View All Projects"
+   - Saves page to sessionStorage: 'projectsList'
+2. When user clicks "Create New Project"
+   - Saves page to sessionStorage: 'newProject'
+3. When user refreshes page:
+   - Session restored from localStorage
+   - Page restored from sessionStorage
+   - Stays on same page!
+
+Logout:
+1. User clicks "Logout" button
+2. clears localStorage session
+3. Clears sessionStorage page
+4. Redirects to Company Selector
+5. Must log in again
+
+=====================================
+STORAGE DETAILS
+=====================================
+
+localStorage (Persistent - survives browser close):
+- 'gsk_session': Contains GSK user data + UUID
+- 'digitrix_session': Contains Digitrix user data + UUID
+
+sessionStorage (Temporary - cleared on browser close):
+- 'currentPage': Current page (dashboard, projectsList, newProject)
+
+=====================================
+TESTING THE FIX
+=====================================
+
+Test 1: Stay on Dashboard After Refresh
+1. Login to GSK or Digitrix
+2. Dashboard shows
+3. Press F5 or Cmd+R (refresh)
+4. Should see: "Restoring Session..." loading
+5. Page reloads to Dashboard
+6. User still logged in ✅
+
+Test 2: Stay on Projects List After Refresh
+1. Login to company
+2. Go to Dashboard
+3. Click "View All Projects (X) →"
+4. Projects list page shows
+5. Press F5 to refresh
+6. Should see: "Restoring Session..." loading
+7. Page reloads to Projects List page
+8. User still logged in ✅
+
+Test 3: Stay on Create Project After Refresh
+1. Login to company
+2. Go to Dashboard
+3. Click "Create New Project"
+4. Form page shows
+5. Press F5 to refresh
+6. Should see: "Restoring Session..." loading
+7. Page reloads to Create Project page
+8. User still logged in ✅
+
+Test 4: Logout and Login Again
+1. Login to GSK
+2. Click Logout button
+3. Redirected to Company Selector
+4. Session cleared ✅
+5. Can log in as Digitrix
+6. Different company data appears ✅
+
+Test 5: Close Browser & Reopen
+1. Login to GSK
+2. Close browser completely
+3. Reopen browser
+4. Go to localhost:5173
+5. Should see: "Restoring Session..." loading
+6. Automatically logged in to GSK ✅
+7. Same page as before
+
+=====================================
+CONSOLE LOGS
+=====================================
+
+On refresh, look for these logs:
+
+🔄 Restoring session from localStorage...
+✅ GSK Session Found: user@email.com
+(or: ✅ Digitrix Session Found: user@email.com)
+(or: No session found, showing company selector)
+
+Then page loads normally.
+
+=====================================
+CODE CHANGES
+=====================================
+
+File: src/App.jsx
+
+Added:
+1. isInitialized state - tracks if session restored
+2. useEffect with restoreSession() function
+   - Checks localStorage for sessions
+   - Restores user data if found
+   - Restores page from sessionStorage
+   - Shows loading screen during restore
+
+Updated:
+1. handleGoToNewProject() - saves page to sessionStorage
+2. handleGoToProjectsList() - saves page to sessionStorage
+3. handleBackToDashboard() - saves page to sessionStorage
+4. handleLogout() - clears sessionStorage on logout
+
+Added:
+- Loading screen component while session restoring
+
+=====================================
+BROWSER STORAGE SUMMARY
+=====================================
+
+When User Logs In:
+localStorage['gsk_session'] = {
+  userId: 'auth_id',
+  accessToken: 'token',
+  email: 'user@gsk.com',
+  company: 'gsk_core_tech',
+  company_name: 'GSK Core Tech LLP',
+  timestamp: 'iso_date',
+  sessionId: 'uuid'
+}
+
+sessionStorage['currentPage'] = 'dashboard'
+                               (or 'projectsList', 'newProject')
+
+When User Closes/Reopens Browser:
+- localStorage persists ✅
+- sessionStorage cleared on browser close (resets to 'dashboard')
+
+When User Refreshes Page:
+- localStorage persists ✅
+- sessionStorage persists ✅
+- Both restore together
+
+When User Logs Out:
+- localStorage cleared ✅
+- sessionStorage cleared ✅
+
+=====================================

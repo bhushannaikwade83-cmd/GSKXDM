@@ -1,0 +1,166 @@
+=====================================
+FIX RLS POLICY ERROR ON SIGN UP
+=====================================
+
+ERROR: "new row violates row-level security policy for table users"
+
+CAUSE: RLS policies blocking authenticated users from inserting their own profile
+
+SOLUTION: Update RLS policies to allow authenticated users
+
+=====================================
+QUICK FIX (3 STEPS)
+=====================================
+
+Step 1: Go to Supabase SQL Editor
+- Open https://supabase.com
+- Select your project
+- Click "SQL Editor" (left sidebar)
+- Click "New Query"
+
+Step 2: Copy and run FIX_RLS_POLICIES.sql
+- Copy entire content from: FIX_RLS_POLICIES.sql
+- Paste into SQL Editor
+- Click "RUN" button
+
+Step 3: Restart app
+- npm run dev
+- Try sign up again
+- Should work now! ✅
+
+=====================================
+WHAT THE FIX DOES
+=====================================
+
+Removes old restrictive policies:
+- "Users can view own profile"
+- "Users can insert own profile"
+- "Users can update own profile"
+
+Creates new policies:
+1. "allow_authenticated_insert"
+   - Lets authenticated users insert their own record
+   - Condition: auth.uid() = id (can only insert own record)
+
+2. "allow_authenticated_select"
+   - Lets authenticated users see their own record
+   - Condition: auth.uid() = id (can only see own record)
+
+3. "allow_authenticated_update"
+   - Lets authenticated users update their own record
+   - Condition: auth.uid() = id (can only update own record)
+
+4. "allow_service_role_all"
+   - Lets backend (service_role) do everything
+   - Needed for server-side operations
+
+Grants permissions:
+- GRANT to authenticated users
+- GRANT to service_role
+
+=====================================
+AFTER FIX - SIGN UP SHOULD WORK
+=====================================
+
+Test Flow:
+
+1. Restart: npm run dev
+2. Go to localhost:5173
+3. Click "GSK Core Tech LLP"
+4. Click "Sign Up"
+5. Email: test@gsk.com
+6. Password: TestPass123!
+7. Click "Create Account"
+
+Console should show:
+📝 GSK SignUp Attempt: test@gsk.com
+✅ GSK Account Created (in auth.users)
+💾 Saving user profile to database...
+✅ User profile saved to database (in users table) ← Should succeed now!
+
+Dashboard loads ✅
+
+=====================================
+VERIFY FIX IN SUPABASE
+=====================================
+
+In SQL Editor, check policies:
+
+SELECT tablename, policyname, cmd, qual
+FROM pg_policies
+WHERE tablename = 'users';
+
+Should show 4 policies:
+- allow_authenticated_insert
+- allow_authenticated_select
+- allow_authenticated_update
+- allow_service_role_all
+
+Check users table has data:
+
+SELECT * FROM public.users;
+
+Should show your test user ✅
+
+=====================================
+IF STILL GETTING ERROR
+=====================================
+
+Try this more permissive version:
+
+-- Temporarily allow all authenticated users
+ALTER TABLE public.users DISABLE ROW LEVEL SECURITY;
+
+-- Sign up and test
+-- Then re-enable with proper policies:
+
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+
+-- Run FIX_RLS_POLICIES.sql again
+
+=====================================
+ALTERNATIVE: DISABLE RLS TEMPORARILY
+=====================================
+
+If fix doesn't work, you can temporarily disable RLS:
+
+-- Disable RLS (allows all access)
+ALTER TABLE public.users DISABLE ROW LEVEL SECURITY;
+
+-- Test sign up
+-- If it works, re-enable RLS:
+
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+
+-- Then run FIX_RLS_POLICIES.sql
+
+=====================================
+MOST PERMISSIVE VERSION
+=====================================
+
+If you want to allow all authenticated users without ID check:
+
+CREATE POLICY "allow_all_authenticated" ON public.users
+  FOR ALL TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+This allows any authenticated user to insert/view/update any record.
+Use for testing only - not recommended for production.
+
+=====================================
+NOW SIGN UP WORKS!
+=====================================
+
+After running FIX_RLS_POLICIES.sql:
+
+1. Sign up → Email saved to auth.users ✅
+2. Profile → Saved to users table ✅
+3. done column → Set to false ✅
+4. done_company → Set to company name ✅
+5. Session UUID → Created ✅
+6. Dashboard → Loads ✅
+
+Complete sign up flow works! 🎉
+
+=====================================

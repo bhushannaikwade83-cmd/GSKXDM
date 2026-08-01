@@ -1,0 +1,233 @@
+=====================================
+USERS TABLE SETUP - SAVE USER DATA
+=====================================
+
+NEW FEATURE: User profiles saved to database after sign up
+
+✅ When user signs up → Email saved to Supabase
+✅ Company info saved → users table
+✅ User ID linked → auth.users table
+✅ Full user record created
+
+=====================================
+STEP 1: CREATE USERS TABLE
+=====================================
+
+Go to Supabase SQL Editor:
+1. Open https://supabase.com
+2. Select your project
+3. Click "SQL Editor" (left sidebar)
+4. Click "New Query"
+
+Copy-paste entire content from:
+SUPABASE_USERS_TABLE.sql
+
+This creates:
+- users table with columns: id, email, company, company_name, created_at, updated_at
+- RLS policies for security
+- Indexes for performance
+
+Click "RUN" button ✅
+
+=====================================
+STEP 2: VERIFY TABLE CREATED
+=====================================
+
+Run this query:
+SELECT * FROM public.users;
+
+Should return:
+- Table exists ✅
+- No errors ✅
+- Ready to receive data ✅
+
+=====================================
+HOW IT WORKS NOW
+=====================================
+
+When User Signs Up:
+
+1. User enters email & password
+2. Clicks "Create Account"
+3. signUpGSK() or signUpDigitrix() called
+
+4. Step A - Authentication:
+   - Supabase creates auth user
+   - Stores: email, password (encrypted)
+   - Stores: metadata (company info)
+   - Returns: user object with ID
+
+5. Step B - Profile Save (NEW):
+   - extracts user.id from auth response
+   - Creates record in users table:
+     {
+       id: "auth-user-id",
+       email: "user@example.com",
+       company: "gsk_core_tech",
+       company_name: "GSK Core Tech LLP",
+       created_at: timestamp,
+       updated_at: timestamp
+     }
+   - User profile now in database ✅
+
+6. Step C - Session:
+   - storeGSKSession() or storeDigitrixSession() called
+   - UUID generated
+   - Session stored in localStorage
+
+7. Auto-Login:
+   - Dashboard loads
+   - User sees their company data
+
+=====================================
+DATABASE RECORDS CREATED
+=====================================
+
+After Sign Up, Two Records Exist:
+
+1. In auth.users table (Supabase Auth):
+   - id: unique user ID
+   - email: user email
+   - password: encrypted
+   - user_metadata:
+     {
+       company: "gsk_core_tech",
+       company_name: "GSK Core Tech LLP"
+     }
+   - created_at: timestamp
+   - etc.
+
+2. In public.users table (NEW):
+   - id: references auth.users(id)
+   - email: user email (reference)
+   - company: "gsk_core_tech"
+   - company_name: "GSK Core Tech LLP"
+   - created_at: timestamp
+   - updated_at: timestamp
+
+Both linked via ID ✅
+
+=====================================
+TESTING SIGN UP → DATABASE SAVE
+=====================================
+
+Test 1: GSK Sign Up
+1. Restart: npm run dev
+2. Go to localhost:5173
+3. Click "GSK Core Tech LLP"
+4. Click "Sign Up"
+5. Email: test.user@gsk.com
+6. Password: TestPass123!
+7. Click "Create Account"
+8. Check Console logs:
+   - 📝 GSK SignUp Attempt: test.user@gsk.com
+   - 💾 Saving user profile to database...
+   - ✅ User profile saved to database
+   - ✅ GSK Account Created
+9. Dashboard loads ✅
+
+10. Verify in Supabase:
+    - Go to SQL Editor
+    - Run: SELECT * FROM public.users;
+    - Should show new user row:
+      id: (some UUID)
+      email: test.user@gsk.com
+      company: gsk_core_tech
+      company_name: GSK Core Tech LLP
+
+Test 2: Digitrix Sign Up
+1. Logout
+2. Click "Digitrix Media PVT LTD"
+3. Click "Sign Up"
+4. Email: test.user@digitrix.com
+5. Password: TestPass123!
+6. Click "Create Account"
+7. Console shows same flow
+8. Verify in Supabase:
+   - Run: SELECT * FROM public.users;
+   - Should show second user row with digitrix data
+
+=====================================
+VERIFY USER DATA
+=====================================
+
+In Supabase SQL Editor:
+
+Check all users:
+SELECT * FROM public.users;
+
+Check GSK users only:
+SELECT * FROM public.users WHERE company = 'gsk_core_tech';
+
+Check Digitrix users only:
+SELECT * FROM public.users WHERE company = 'digitrix_media';
+
+Check by email:
+SELECT * FROM public.users WHERE email = 'test.user@gsk.com';
+
+Link auth and profile:
+SELECT a.email, p.company, p.company_name
+FROM auth.users a
+JOIN public.users p ON a.id = p.id
+WHERE a.email = 'test.user@gsk.com';
+
+=====================================
+CONSOLE LOGS (SIGN UP)
+=====================================
+
+Success:
+📝 GSK SignUp Attempt: test.user@gsk.com
+Supabase SignUp Response: { data: { user: { id: "...", email: "..." } }, error: null }
+💾 Saving user profile to database...
+✅ User profile saved to database
+✅ GSK Account Created
+
+Error - Email exists:
+📝 GSK SignUp Attempt: existing@gsk.com
+Supabase SignUp Response: { data: null, error: "User already exists" }
+❌ GSK SignUp Error: Error: User already exists
+
+Error - Profile save fails:
+📝 GSK SignUp Attempt: test.user@gsk.com
+✅ GSK Account Created (auth successful)
+💾 Saving user profile to database...
+⚠️ Profile save error: (some error message)
+(Still shows success - auth worked, just profile save failed)
+
+=====================================
+SECURITY - RLS POLICIES
+=====================================
+
+Users table has RLS policies:
+
+1. SELECT Policy:
+   - Users can see their own profile
+   - Condition: auth.uid() = id
+   - Others: Cannot see
+
+2. INSERT Policy:
+   - Users can insert their own record
+   - Condition: auth.uid() = id
+   - Others: Cannot insert
+
+3. UPDATE Policy:
+   - Users can update their own profile
+   - Condition: auth.uid() = id
+   - Others: Cannot update
+
+Result: Each user can only see/edit their own data ✅
+
+=====================================
+NOW READY!
+=====================================
+
+1. Run SUPABASE_USERS_TABLE.sql in SQL Editor
+2. Restart: npm run dev
+3. Sign up with new account
+4. Email saved to auth.users ✅
+5. Profile saved to public.users ✅
+6. Verify in Supabase ✅
+
+Done! User data now fully persisted in database! 🎉
+
+=====================================
