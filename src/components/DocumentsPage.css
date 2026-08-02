@@ -28,7 +28,7 @@
   mix-blend-mode: screen;
 }
 
-.blob-1 {
+.bg-blob.blob-1 {
   width: 600px;
   height: 600px;
   background: linear-gradient(135deg, #3A86FF, #8338EC);
@@ -36,7 +36,7 @@
   right: -200px;
 }
 
-.blob-2 {
+.bg-blob.blob-2 {
   width: 500px;
   height: 500px;
   background: linear-gradient(135deg, #06FFA5, #3A86FF);

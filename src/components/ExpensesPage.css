@@ -87,6 +87,7 @@
 .total-value.received { color: #3A86FF; }
 .total-value.expense { color: #FF6B6B; }
 .total-value.pending { color: #FFA500; }
+.total-value.balance { color: #3A86FF; }
 
 .project-expense-list {
   display: flex;
@@ -241,6 +242,76 @@
   gap: 14px;
 }
 
+/* Itemized expense entries */
+.expense-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-items-header {
+  display: grid;
+  grid-template-columns: 1fr 120px 30px;
+  gap: 10px;
+  padding: 0 2px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.expense-item-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 30px;
+  gap: 10px;
+  align-items: center;
+}
+
+.expense-item-row input {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  font-size: 13px;
+}
+
+.remove-expense-item-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  background: rgba(255, 107, 107, 0.1);
+  color: #FF6B6B;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-expense-item-btn:hover {
+  background: rgba(255, 107, 107, 0.22);
+}
+
+.new-expense-row {
+  grid-template-columns: 1fr 120px auto;
+}
+
+.add-expense-item-btn {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px dashed rgba(6, 255, 165, 0.4);
+  background: rgba(6, 255, 165, 0.08);
+  color: #06FFA5;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.add-expense-item-btn:hover {
+  background: rgba(6, 255, 165, 0.16);
+}
+
 .row-form .form-group {
   display: flex;
   flex-direction: column;
@@ -306,6 +377,11 @@
     grid-template-columns: 1fr;
   }
   .live-calc-summary {
+    grid-template-columns: 1fr;
+  }
+  .expense-items-header,
+  .expense-item-row,
+  .new-expense-row {
     grid-template-columns: 1fr;
   }
 }

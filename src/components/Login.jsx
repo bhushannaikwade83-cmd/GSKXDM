@@ -200,8 +200,14 @@ function Login({ onLoginSuccess, selectedCompany }) {
       </div>
 
       <motion.div className="login-content" variants={itemVariants}>
+        <motion.div className="login-eyebrow" variants={itemVariants}>
+          <span className="login-eyebrow-dot" />
+          Secure Workspace Access
+        </motion.div>
+
         {/* Company Logo - Company Specific */}
         <motion.div className="company-logo-section" variants={itemVariants}>
+          <div className={`logo-top-accent ${selectedCompany === COMPANIES.GSK ? 'gsk-accent' : 'digitrix-accent'}`} />
           <motion.div
             className={`logo-box ${selectedCompany === COMPANIES.GSK ? 'gsk-logo-box' : 'digitrix-logo-box'}`}
             whileHover={{ scale: 1.08, rotate: 5 }}
@@ -222,6 +228,7 @@ function Login({ onLoginSuccess, selectedCompany }) {
 
         {/* Login Form */}
         <motion.form onSubmit={handleSubmit} className="login-form" variants={itemVariants}>
+          <div className={`login-form-accent ${selectedCompany === COMPANIES.GSK ? 'gsk-accent' : 'digitrix-accent'}`} />
           <motion.h1
             variants={itemVariants}
             className="login-title"
@@ -291,13 +298,14 @@ function Login({ onLoginSuccess, selectedCompany }) {
                 ⏳
               </motion.span>
             ) : (
-              'Sign In'
+              <>Sign In <span className="btn-arrow">→</span></>
             )}
           </motion.button>
 
-          <motion.p className="login-footer" variants={itemVariants}>
+          <motion.div className="login-footer" variants={itemVariants}>
+            <span className="footer-lock">🔒</span>
             Supabase powered authentication
-          </motion.p>
+          </motion.div>
         </motion.form>
       </motion.div>
     </motion.div>

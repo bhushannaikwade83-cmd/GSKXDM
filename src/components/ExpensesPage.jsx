@@ -9,7 +9,9 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
   const [revenues, setRevenues] = useState([])
   const [expenseRecords, setExpenseRecords] = useState({})
   const [editingProjectId, setEditingProjectId] = useState(null)
-  const [formData, setFormData] = useState({ paymentReceived: false, amountReceived: '', expenseAmount: '', notes: '' })
+  const [formData, setFormData] = useState({ paymentReceived: false, amountReceived: '', notes: '' })
+  const [expenseItems, setExpenseItems] = useState([])
+  const [newExpenseItem, setNewExpenseItem] = useState({ reason: '', amount: '' })
   const [loading, setLoading] = useState(false)
   const [companyName, setCompanyName] = useState('')
 
@@ -90,16 +92,42 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
     setFormData({
       paymentReceived: existing?.payment_received || false,
       amountReceived: existing?.amount_received ?? '',
-      expenseAmount: existing?.expense_amount ?? '',
       notes: existing?.notes || ''
     })
+
+    // Backward-compat: older rows only have a flat expense_amount with
+    // no itemized breakdown yet — seed a single "Expense" line for those.
+    const items = existing?.expense_items
+    if (Array.isArray(items) && items.length > 0) {
+      setExpenseItems(items.map(i => ({ reason: i.reason, amount: i.amount })))
+    } else if (existing?.expense_amount > 0) {
+      setExpenseItems([{ reason: 'Expense', amount: existing.expense_amount }])
+    } else {
+      setExpenseItems([])
+    }
+    setNewExpenseItem({ reason: '', amount: '' })
     setEditingProjectId(project.id)
   }
 
   const closeForm = () => {
     setEditingProjectId(null)
-    setFormData({ paymentReceived: false, amountReceived: '', expenseAmount: '', notes: '' })
+    setFormData({ paymentReceived: false, amountReceived: '', notes: '' })
+    setExpenseItems([])
+    setNewExpenseItem({ reason: '', amount: '' })
   }
+
+  const handleAddExpenseItem = () => {
+    if (newExpenseItem.reason.trim() && newExpenseItem.amount !== '') {
+      setExpenseItems(prev => [...prev, { reason: newExpenseItem.reason.trim(), amount: parseFloat(newExpenseItem.amount) || 0 }])
+      setNewExpenseItem({ reason: '', amount: '' })
+    }
+  }
+
+  const handleRemoveExpenseItem = (index) => {
+    setExpenseItems(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const totalExpenseForForm = expenseItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
 
   const handleSave = async (project) => {
     setLoading(true)
@@ -111,7 +139,8 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
         project_name: project.project_name,
         payment_received: formData.paymentReceived,
         amount_received: parseFloat(formData.amountReceived) || 0,
-        expense_amount: parseFloat(formData.expenseAmount) || 0,
+        expense_amount: totalExpenseForForm,
+        expense_items: expenseItems,
         notes: formData.notes
       }
 
@@ -142,6 +171,7 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
     { revenue: 0, received: 0, expense: 0 }
   )
   totals.pending = totals.revenue - totals.received
+  totals.balance = totals.received - totals.expense
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -177,6 +207,10 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
           <div className="total-card">
             <span className="total-label">Total Pending</span>
             <span className="total-value pending">₹{Math.round(totals.pending).toLocaleString('en-IN')}</span>
+          </div>
+          <div className="total-card">
+            <span className="total-label">Available Balance In Account</span>
+            <span className="total-value balance">₹{Math.round(totals.balance).toLocaleString('en-IN')}</span>
           </div>
         </motion.div>
 
@@ -240,25 +274,57 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
                       Payment Received
                     </label>
 
-                    <div className="row-form-fields">
-                      <div className="form-group">
-                        <label>Amount Received (₹)</label>
-                        <input
-                          type="number"
-                          value={formData.amountReceived}
-                          onChange={(e) => setFormData(prev => ({ ...prev, amountReceived: e.target.value }))}
-                          placeholder="0.00"
-                          disabled={!formData.paymentReceived}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label>Expense Amount (₹)</label>
-                        <input
-                          type="number"
-                          value={formData.expenseAmount}
-                          onChange={(e) => setFormData(prev => ({ ...prev, expenseAmount: e.target.value }))}
-                          placeholder="0.00"
-                        />
+                    <div className="form-group">
+                      <label>Amount Received (₹)</label>
+                      <input
+                        type="number"
+                        value={formData.amountReceived}
+                        onChange={(e) => setFormData(prev => ({ ...prev, amountReceived: e.target.value }))}
+                        placeholder="0.00"
+                        disabled={!formData.paymentReceived}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Expenses (with reason)</label>
+                      <div className="expense-items">
+                        <div className="expense-items-header">
+                          <span>Reason</span>
+                          <span>Amount (₹)</span>
+                        </div>
+                        {expenseItems.map((item, index) => (
+                          <div className="expense-item-row" key={index}>
+                            <input
+                              type="text"
+                              value={item.reason}
+                              onChange={(e) => setExpenseItems(prev => prev.map((it, i) => i === index ? { ...it, reason: e.target.value } : it))}
+                              placeholder="e.g., Hosting, Domain"
+                            />
+                            <input
+                              type="number"
+                              value={item.amount}
+                              onChange={(e) => setExpenseItems(prev => prev.map((it, i) => i === index ? { ...it, amount: e.target.value } : it))}
+                              placeholder="0.00"
+                            />
+                            <button type="button" className="remove-expense-item-btn" onClick={() => handleRemoveExpenseItem(index)} title="Remove">✕</button>
+                          </div>
+                        ))}
+
+                        <div className="expense-item-row new-expense-row">
+                          <input
+                            type="text"
+                            value={newExpenseItem.reason}
+                            onChange={(e) => setNewExpenseItem(prev => ({ ...prev, reason: e.target.value }))}
+                            placeholder="e.g., Hosting, Domain"
+                          />
+                          <input
+                            type="number"
+                            value={newExpenseItem.amount}
+                            onChange={(e) => setNewExpenseItem(prev => ({ ...prev, amount: e.target.value }))}
+                            placeholder="0.00"
+                          />
+                          <button type="button" className="add-expense-item-btn" onClick={handleAddExpenseItem}>+ Add</button>
+                        </div>
                       </div>
                     </div>
 
@@ -269,7 +335,7 @@ function ExpensesPage({ user, selectedCompany, onBack }) {
                       </div>
                       <div className="live-calc-item balance">
                         <span>🏦 Available Balance (Received − Expense)</span>
-                        <strong>₹{Math.round(availableBalanceFor(formData.amountReceived, formData.expenseAmount)).toLocaleString('en-IN')}</strong>
+                        <strong>₹{Math.round(availableBalanceFor(formData.amountReceived, totalExpenseForForm)).toLocaleString('en-IN')}</strong>
                       </div>
                     </div>
 

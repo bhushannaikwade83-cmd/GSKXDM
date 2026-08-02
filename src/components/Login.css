@@ -1,5 +1,5 @@
 /* ============================================
-   PROFESSIONAL LOGIN DESIGN
+   PREMIUM MODERN LOGIN DESIGN
    ============================================ */
 
 .login-container {
@@ -8,10 +8,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: radial-gradient(ellipse at top, #1a1410 0%, #0d0b08 45%, #060505 100%);
   position: relative;
   overflow: hidden;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* ============================================
@@ -28,31 +28,44 @@
   overflow: hidden;
 }
 
-.blob {
+.animated-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+}
+
+/* Scoped to .animated-bg so these never collide with other pages'
+   .blob-1 / .blob-2 rules (this is what caused the muddy blue/teal
+   background bleeding in before). */
+.animated-bg .blob {
   position: absolute;
   border-radius: 50%;
-  opacity: 0.05;
-  filter: blur(80px);
+  opacity: 0.5;
 }
 
-.blob-1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle at 30% 30%, #FF6B35, #FF8555);
-  top: -200px;
+.animated-bg .blob-1 {
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 107, 53, 0.35), transparent 70%);
+  top: -220px;
   right: -200px;
   animation: float1 25s ease-in-out infinite;
-  filter: blur(100px);
+  filter: blur(120px);
 }
 
-.blob-2 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle at 70% 70%, #FFD700, #FFA500);
-  bottom: -150px;
-  left: -150px;
+.animated-bg .blob-2 {
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle at 70% 70%, rgba(255, 215, 0, 0.28), transparent 70%);
+  bottom: -180px;
+  left: -160px;
   animation: float2 30s ease-in-out infinite;
-  filter: blur(100px);
+  filter: blur(120px);
 }
 
 @keyframes float1 {
@@ -73,14 +86,14 @@
 
 .floating-tag {
   position: absolute;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 8px 12px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 8px 14px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(10px);
   z-index: 0;
   text-transform: uppercase;
@@ -101,13 +114,48 @@
 
 .login-content {
   width: 100%;
-  max-width: 500px;
+  max-width: 460px;
   padding: 40px 20px;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ============================================
+   EYEBROW BADGE
+   ============================================ */
+
+.login-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  color: rgba(255, 215, 0, 0.9);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+
+.login-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #06FFA5;
+  box-shadow: 0 0 10px rgba(6, 255, 165, 0.8);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
 }
 
 /* ============================================
@@ -115,50 +163,75 @@
    ============================================ */
 
 .company-logo-section {
+  width: 100%;
   text-align: center;
   animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(20px);
-  padding: 35px 30px;
-  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(24px);
+  padding: 32px 30px 26px;
+  border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-top-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.9;
+}
+
+.logo-top-accent.gsk-accent {
+  background: linear-gradient(90deg, transparent, #FF6B35, #FFD700, transparent);
+}
+
+.logo-top-accent.digitrix-accent {
+  background: linear-gradient(90deg, transparent, #FFD700, #FFA500, transparent);
 }
 
 .logo-box {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 20px;
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 2px solid rgba(255, 107, 53, 0.3);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   transition: all 0.3s ease;
   animation: scaleIn 0.6s ease-out;
 }
 
-.logo-box:hover {
-  border-color: rgba(255, 107, 53, 0.6);
-  background: rgba(255, 107, 53, 0.08);
+.gsk-logo-box:hover {
+  border-color: rgba(255, 107, 53, 0.5);
+  box-shadow: 0 0 24px rgba(255, 107, 53, 0.25);
+}
+
+.digitrix-logo-box:hover {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.25);
 }
 
 .login-company-logo {
-  width: 100px;
-  height: 100px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
-  filter: brightness(1.1);
+  border-radius: 12px;
+  filter: brightness(1.08) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
 }
 
 .company-branding {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  color: white;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
   margin: 0;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Poppins', sans-serif;
   animation: fadeIn 0.8s ease-out 0.2s both;
 }
 
@@ -182,16 +255,36 @@
    ============================================ */
 
 .login-form {
-  background: rgba(20, 30, 50, 0.7);
-  backdrop-filter: blur(30px);
-  border-radius: 15px;
-  padding: 45px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+  padding: 40px 36px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-form-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.9;
+}
+
+.login-form-accent.gsk-accent {
+  background: linear-gradient(90deg, transparent, #FF6B35, #FFD700, transparent);
+}
+
+.login-form-accent.digitrix-accent {
+  background: linear-gradient(90deg, transparent, #FFD700, #FFA500, transparent);
 }
 
 @keyframes slideUp {
@@ -202,20 +295,24 @@
 .login-title {
   text-align: center;
   color: white;
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 10px 0;
+  font-size: 30px;
+  font-weight: 900;
+  margin: 6px 0 4px 0;
   letter-spacing: -0.5px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffffff 20%, #FFD700 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .login-subtitle {
   text-align: center;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: 0.5px;
-  margin-bottom: 20px;
+  letter-spacing: 0.3px;
+  margin-bottom: 8px;
 }
 
 /* ============================================
@@ -242,9 +339,9 @@
 .error-message {
   background: rgba(244, 67, 54, 0.1);
   color: #ff6b6b;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
   border-left: 3px solid #ff6b6b;
   font-weight: 500;
 }
@@ -271,35 +368,37 @@
 /* ============================================
    FORM GROUP & INPUTS
    ============================================ */
+/* Scoped under .login-form so this never collides with other pages'
+   .form-group rules loaded elsewhere in the bundle. */
 
-.form-group {
+.login-form .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
   animation: fadeInUp 0.6s ease-out both;
 }
 
-.form-group:nth-child(3) { animation-delay: 0.2s; }
-.form-group:nth-child(4) { animation-delay: 0.3s; }
+.login-form .form-group:nth-child(3) { animation-delay: 0.2s; }
+.login-form .form-group:nth-child(4) { animation-delay: 0.3s; }
 
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(15px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.form-group label {
-  color: rgba(255, 255, 255, 0.85);
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.5px;
+.login-form .form-group label {
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
-.form-group input {
-  padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  font-size: 14px;
+.login-form .form-group input {
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  font-size: 14.5px;
   background: rgba(255, 255, 255, 0.05);
   color: white;
   font-weight: 500;
@@ -307,18 +406,18 @@
   backdrop-filter: blur(10px);
 }
 
-.form-group input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+.login-form .form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
 }
 
-.form-group input:focus {
+.login-form .form-group input:focus {
   outline: none;
-  border-color: rgba(255, 107, 53, 0.6);
-  background: rgba(255, 107, 53, 0.08);
-  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+  border-color: rgba(255, 215, 0, 0.55);
+  background: rgba(255, 215, 0, 0.08);
+  box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.12);
 }
 
-.form-group input:hover:not(:focus) {
+.login-form .form-group input:hover:not(:focus) {
   border-color: rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.08);
 }
@@ -328,17 +427,17 @@
    ============================================ */
 
 .login-button {
-  padding: 14px 32px;
-  background: linear-gradient(135deg, #FF6B35 0%, #FF8555 100%);
-  color: white;
+  padding: 16px 32px;
+  background: linear-gradient(135deg, #FF6B35 0%, #FFA500 55%, #FFD700 100%);
+  color: #1a1208;
   border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 700;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 800;
   letter-spacing: 1px;
   cursor: pointer;
   transition: all 0.3s ease;
-  min-height: 48px;
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -347,7 +446,8 @@
   position: relative;
   overflow: hidden;
   animation: slideInUp 0.6s ease-out 0.4s both;
-  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+  box-shadow: 0 12px 30px rgba(255, 165, 0, 0.3);
+  font-family: 'Poppins', sans-serif;
 }
 
 @keyframes slideInUp {
@@ -362,32 +462,32 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.15);
   transition: left 0.3s ease;
 }
 
 .login-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(255, 165, 0, 0.45);
+  filter: brightness(1.05);
 }
 
 .login-button:hover:not(:disabled)::before {
   left: 100%;
 }
 
+.login-button:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
+}
+
+.btn-arrow {
+  transition: transform 0.3s ease;
+  display: inline-block;
+}
+
 .login-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.login-button span {
-  display: inline-block;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
 }
 
 /* ============================================
@@ -399,23 +499,23 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 4px;
   animation: fadeInUp 0.6s ease-out 0.5s both;
   background: rgba(255, 255, 255, 0.03);
   padding: 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .auth-toggle span {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 13px;
   font-weight: 500;
 }
 
 .toggle-button {
   background: transparent;
-  color: rgba(255, 107, 53, 0.9);
+  color: #FFD700;
   border: none;
   font-size: 13px;
   font-weight: 700;
@@ -428,33 +528,43 @@
 }
 
 .toggle-button:hover {
-  color: rgba(255, 107, 53, 1);
+  color: #FF6B35;
   text-decoration: underline;
 }
 
 /* ============================================
-   FOOTER TEXT
+   FOOTER
    ============================================ */
 
 .login-footer {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 11px;
-  margin-top: 15px;
-  animation: fadeIn 1s ease-out 0.6s both;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.3px;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  align-self: center;
+}
+
+.footer-lock {
+  font-size: 12px;
 }
 
 .login-footer a {
-  color: rgba(255, 107, 53, 0.8);
+  color: rgba(255, 215, 0, 0.85);
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease;
 }
 
 .login-footer a:hover {
-  color: rgba(255, 107, 53, 1);
+  color: #FFD700;
   text-decoration: underline;
 }
 
@@ -465,12 +575,12 @@
 @media (max-width: 600px) {
   .login-content {
     padding: 20px;
-    gap: 20px;
+    gap: 18px;
   }
 
   .login-form {
-    padding: 30px 20px;
-    gap: 18px;
+    padding: 30px 22px;
+    gap: 16px;
   }
 
   .login-title {
@@ -478,22 +588,22 @@
   }
 
   .logo-box {
-    width: 100px;
-    height: 100px;
+    width: 92px;
+    height: 92px;
   }
 
   .login-company-logo {
-    width: 85px;
-    height: 85px;
+    width: 72px;
+    height: 72px;
   }
 
-  .form-group input {
-    padding: 12px 14px;
-    font-size: 13px;
+  .login-form .form-group input {
+    padding: 13px 14px;
+    font-size: 13.5px;
   }
 
   .login-button {
-    padding: 12px 24px;
-    font-size: 12px;
+    padding: 13px 24px;
+    font-size: 12.5px;
   }
 }
